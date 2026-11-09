@@ -1,38 +1,20 @@
 import { StatusBar } from "expo-status-bar";
 import {
-  type ComponentProps,
-  type ReactNode,
-  useEffect,
-  useId,
-  useState,
+  type ComponentProps, type ReactNode, useEffect, useId, useState,
 } from "react";
 import {
-  AccessibilityInfo,
-  Animated,
-  Easing,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
+  AccessibilityInfo, Animated, Easing, KeyboardAvoidingView, Modal,
+  Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
 } from "react-native";
 import {
-  SafeAreaView,
-  useSafeAreaInsets,
+  SafeAreaView, useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
 import { farmColors as c, farmSerif } from "../theme";
 import { FarmIcon } from "./FarmIcon";
 
 export function DashboardPage({
-  children,
-  title,
-  accent,
-  eyebrow = "YOUR FARM, IN FOCUS",
+  children, title, accent, eyebrow = "YOUR FARM, IN FOCUS",
 }: {
   children: ReactNode;
   title?: string;
@@ -70,11 +52,8 @@ export function DashboardPage({
   return (
     <SafeAreaView style={s.screen} edges={["top", "left", "right"]}>
       <StatusBar style="dark" />
-      <ScrollView
-        contentContainerStyle={[
-          s.page,
-          // Let content pass beneath the floating dock, then scroll fully clear.
-          { paddingBottom: 58 + 6 + Math.max(insets.bottom, 8) + 24 },
+      <ScrollView  contentContainerStyle={[
+          s.page, { paddingBottom: 58 + 6 + Math.max(insets.bottom, 8) + 24 },
         ]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"

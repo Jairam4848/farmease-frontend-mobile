@@ -1,12 +1,8 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import {
-  DashboardPage,
-  DemoBadge,
-  DemoNote,
-  SectionHeading,
+  DashboardPage, DemoNote, SectionHeading
 } from "../components/DashboardUI";
 import { FarmIcon, type FarmIconName } from "../components/FarmIcon";
 import { TaskList } from "../components/TaskList";
@@ -29,12 +25,10 @@ export function DashboardScreen() {
         <View>
           <Text style={s.brand}>
             farm<Text style={{ fontWeight: "400" }}>ease</Text>
-            <Text style={{ color: "#839A47" }}>.</Text>
           </Text>
           <Text style={s.location}>WARANGAL · TELANGANA</Text>
         </View>
         <View style={s.headerActions}>
-          <DemoBadge />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Open farm reminders"
@@ -44,15 +38,6 @@ export function DashboardScreen() {
             <FarmIcon name="bell" size={21} />
           </Pressable>
         </View>
-      </View>
-
-      <View>
-        <Text style={s.greeting}>A LITTLE CARE. A WORLD OF POSSIBILITY.</Text>
-        <Text accessibilityRole="header" style={s.headline}>
-          Good things are{"\n"}
-          <Text style={s.headlineAccent}>growing.</Text>
-          <Text style={s.spark}> ✳</Text>
-        </Text>
       </View>
 
       <Pressable
@@ -172,9 +157,9 @@ export function DashboardScreen() {
               ? `${pending} things to move your season forward`
               : "A little progress, beautifully done."}
           </Text>
-          <Text style={s.taskCount}>
+          {/* <Text style={s.taskCount}>
             {tasks.filter((task) => task.done).length}/{tasks.length} done
-          </Text>
+          </Text> */}
         </View>
         <TaskList />
       </View>

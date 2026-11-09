@@ -1,14 +1,9 @@
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
 
 import {
-  DashboardModal,
-  DashboardPage,
-  DemoNote,
-  FarmButton,
-  FarmInput,
-  SectionHeading,
+  DashboardModal, DashboardPage, DemoNote, FarmButton, FarmInput, SectionHeading,
   dashboardStyles as ui,
 } from "../components/DashboardUI";
 import { FarmIcon } from "../components/FarmIcon";
@@ -160,10 +155,6 @@ export function MarketScreen() {
           </View>
         )}
       </View>
-      <DemoNote>
-        Demo marketplace. No listings, prices, payments, or buyer messages are
-        sent to a live marketplace.
-      </DemoNote>
       <DashboardModal
         title="Your next harvest listing"
         visible={showForm || create === "1"}
