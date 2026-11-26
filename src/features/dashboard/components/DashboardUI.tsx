@@ -28,6 +28,8 @@ import {
 import { farmColors as c, farmSerif } from "../theme";
 import { FarmIcon } from "./FarmIcon";
 
+export const compactDashboardHorizontalPadding = 16;
+
 export function DashboardPage({
   children,
   title,
@@ -75,7 +77,10 @@ export function DashboardPage({
       <ScrollView
         contentContainerStyle={[
           s.page,
-          compact && { paddingHorizontal: 16, paddingTop: 16 },
+          compact && {
+            paddingHorizontal: compactDashboardHorizontalPadding,
+            paddingTop: 16,
+          },
           {
             paddingBottom:
               58 + 6 + Math.max(insets.bottom, 8) + (compact ? 16 : 24),

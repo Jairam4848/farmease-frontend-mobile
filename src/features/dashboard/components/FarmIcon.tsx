@@ -20,6 +20,18 @@ const paths = {
     '<path d="M5 15V8h9V4H9m5 4 3 7h4v4M4 12h11"/><circle cx="7" cy="18" r="4"/><circle cx="19" cy="19" r="2"/>',
   storage: '<path d="m2 9 10-6 10 6v12H2V9Zm5 12V11h10v10M7 15h10m-10 3h10"/>',
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
+  sprout: '<path d="M12 21V10m0 4C6 14 3 10 3 5c5 0 9 2 9 8m0-2c0-5 3-8 9-8 0 6-3 9-9 9M6 21h12"/>',
+  pin: '<path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+  forecast: '<path d="M13 4V2m5 4 2-2m0 7h2M9 8a4.5 4.5 0 1 1 8 4m-2 8H6a4 4 0 1 1 1-8 5 5 0 0 1 9 2 3 3 0 0 1-1 6Z"/>',
+  rotation: '<path d="M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5m-4 4a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/>',
+  snow: '<path d="M12 2v20m-3-18 3 3 3-3m-6 16 3-3 3 3M3.3 7l17.4 10M3.8 11l4-1.1-1.1-4m10.6 12.2-1.1-4 4-1.1M3.3 17 20.7 7M3.8 13l4 1.1-1.1 4m10.6-12.2-1.1 4 4 1.1"/>',
+  trend: '<path d="M3 17v4m5-7v7m5-8v8m5-12v12m3-17-7 7-4-3-7 5m13-9h5v5"/>',
+  cart: '<path d="M2 3h3l3 12h11l3-9H6m2 9-1 3h13"/><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>',
+  community: '<circle cx="12" cy="7" r="3"/><path d="M6 20v-2a6 6 0 0 1 12 0v2H6Zm-4-2v-2a4 4 0 0 1 4-4m16 6v-2a4 4 0 0 0-4-4M5.5 5a2.5 2.5 0 0 0 0 5m13-5a2.5 2.5 0 0 1 0 5"/>',
+  briefcase: '<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-13 6 9 2 9-2m-9 0v3"/>',
+  shield: '<path d="m12 2 8 3v6c0 5-3 8-8 11-5-3-8-6-8-11V5l8-3Z"/><path d="m8 12 3 3 5-6"/>',
+  megaphone: '<path d="M3 10v4l4 1 13 4V5L7 9l-4 1Zm4-1v6l2 5h3l-2-4m12-6v4"/>',
+  forward: '<path d="M4 12h15m-5-5 5 5-5 5"/>',
 } as const;
 
 export type FarmIconName = keyof typeof paths;

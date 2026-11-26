@@ -1,387 +1,664 @@
+import { Image } from "expo-image";
 import { router } from "expo-router";
-import { type ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { useState } from "react";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 
-import { DashboardPage } from "../components/DashboardUI";
-import { FarmIcon, type FarmIconName } from "../components/FarmIcon";
-import { TaskList } from "../components/TaskList";
-import { crops, useDemoFarm } from "../demo-store";
-import { formatRupees } from "../theme";
+import {
+  DashboardModal,
+  DashboardPage,
+  FarmButton,
+  compactDashboardHorizontalPadding,
+  dashboardStyles,
+} from "../components/DashboardUI";
+import { FarmIcon } from "../components/FarmIcon";
+import { useDemoFarm } from "../demo-store";
+import {
+  featureDetails,
+  marketPrices,
+  marketRoute,
+  quickAccess,
+  serviceRoute,
+  type FeatureDetail,
+} from "../home-content";
+import { farmColors as c, formatRupees } from "../theme";
 
-const services: {
-  label: string;
-  purpose: string;
-  service: string;
-  icon: FarmIconName;
-}[] = [
-  {
-    label: "Book labour",
-    purpose: "Plan your farm workforce",
-    service: "Labour",
-    icon: "user",
-  },
-  {
-    label: "Find a tractor",
-    purpose: "Prepare for field work",
-    service: "Tractor",
-    icon: "tractor",
-  },
-  {
-    label: "Arrange transport",
-    purpose: "Move your produce",
-    service: "Transport",
-    icon: "truck",
-  },
-  {
-    label: "Find storage",
-    purpose: "Plan space for your harvest",
-    service: "Storage",
-    icon: "storage",
-  },
-];
+const heroImage = require("../../../../assets/images/home/maize-field.jpg");
+const avatarImage = require("../../../../assets/images/home/farmer.jpg");
+const protectionImage = require("../../../../assets/images/home/crop-protection.jpg");
+const heroShade = {
+  uri: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><linearGradient id="shade"><stop stop-color="${c.paper}" stop-opacity=".97"/><stop offset=".68" stop-color="${c.paper}" stop-opacity=".83"/><stop offset="1" stop-color="${c.paper}" stop-opacity="0"/></linearGradient></defs><rect width="100" height="100" fill="url(#shade)"/></svg>`,
+  )}`,
+};
+const quickAccessGap = 4;
+const tileHorizontalPadding = 1;
+const quickAccessLabelWidth = 63;
 
-function DashboardSection({
-  number,
+type Sheet = FeatureDetail | "features" | "market";
+
+function SectionHeading({
   title,
-  description,
   action,
   onPress,
-  children,
 }: {
-  number: string;
   title: string;
-  description: string;
-  action?: string;
-  onPress?: () => void;
-  children: ReactNode;
+  action: string;
+  onPress: () => void;
 }) {
   return (
-    <View className="gap-[12px]">
-      <View className="flex-row items-start justify-between gap-[12px]">
-        <View className="flex-1 gap-1">
-          <Text className="text-[10px] font-semibold tracking-[1px] text-farm-clay">
-            {number}
-          </Text>
-          <Text
-            accessibilityRole="header"
-            className="text-[20px] font-semibold tracking-[-0.5px] text-farm-ink"
-          >
-            {title}
-          </Text>
-          <Text className="text-[12px] leading-[18px] text-farm-muted">
-            {description}
-          </Text>
-        </View>
-        {action && (
-          <Pressable
-            accessibilityRole="button"
-            onPress={onPress}
-            className="min-h-[44px] justify-center active:opacity-60"
-          >
-            <Text className="text-[11px] font-semibold text-farm-forest">
-              {action} ↗
-            </Text>
-          </Pressable>
-        )}
-      </View>
-      {children}
+    <View style={s.sectionHeading}>
+      <Text accessibilityRole="header" style={s.sectionTitle}>
+        {title}
+      </Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={onPress}
+        style={({ pressed }) => [s.textAction, pressed && s.pressed]}
+      >
+        <Text style={s.textActionLabel}>{action}</Text>
+        <FarmIcon name="forward" color={c.clay} size={15} />
+      </Pressable>
     </View>
   );
 }
 
 export function DashboardScreen() {
-  const { tasks, listings, enquiries } = useDemoFarm();
-  const pending = tasks.filter((task) => !task.done);
-  const completed = tasks.length - pending.length;
-  const totalAcres = crops.reduce((total, crop) => total + crop.acres, 0);
-  const listedTonnes = listings.reduce(
-    (total, listing) => total + listing.quantity,
-    0,
-  );
-  const quantityLabel = new Intl.NumberFormat("en-IN", {
-    maximumFractionDigits: 2,
-  }).format(listedTonnes);
+  const { tasks } = useDemoFarm();
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const { width, fontScale } = useWindowDimensions();
+  const pendingCount = tasks.filter((task) => !task.done).length;
+  const quickAccessWidth = width - 2 * compactDashboardHorizontalPadding;
+  const fiveColumnLabelWidth =
+    (quickAccessWidth - 4 * quickAccessGap) / 5 - 2 * tileHorizontalPadding;
+  const columns =
+    fontScale > 1.6
+      ? 2
+      : fiveColumnLabelWidth >= quickAccessLabelWidth * fontScale
+        ? 5
+        : 3;
+  const marketColumns = fontScale > 1.3 || width < 336 ? 2 : 4;
+  const expandWeather = fontScale > 1.5 || width < 300;
+  const expandHero = fontScale > 1.2;
+  const details =
+    sheet && sheet !== "features" && sheet !== "market"
+      ? featureDetails[sheet]
+      : null;
+  const sheetTitle =
+    sheet === "features"
+      ? "Explore Features"
+      : sheet === "market"
+        ? "Market Price Trend"
+        : details?.title;
+
+  function openShortcut({ destination }: (typeof quickAccess)[number]) {
+    if (typeof destination === "object" && "detail" in destination) {
+      setSheet(destination.detail);
+      return;
+    }
+    setSheet(null);
+    router.navigate(destination);
+  }
 
   return (
     <DashboardPage compact>
-      <View className="flex-row items-center justify-between gap-[12px]">
-        <View className="flex-1 gap-1">
-          <Text className="text-[26px] font-bold tracking-[-1px] text-farm-forest">
-            farm<Text className="font-normal">ease</Text>.
-          </Text>
-          <Text className="text-[10px] text-farm-muted">
-            Warangal, Telangana · Demo farm
-          </Text>
+      <View style={s.topGroup}>
+        <View style={s.header}>
+          <View style={s.brand}>
+            <View style={s.brandMark}>
+              <FarmIcon name="sprout" color={c.forest} size={27} />
+            </View>
+            <View style={s.brandCopy}>
+              <Text style={s.wordmark}>FarmEase</Text>
+              <Text style={s.tagline}>Smart farming. Prosperous farmers.</Text>
+            </View>
+          </View>
+          <View style={s.headerActions}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Farm reminders, ${pendingCount} pending`}
+              onPress={() => router.navigate("/(tabs)/notifications")}
+              style={({ pressed }) => [s.headerButton, pressed && s.pressed]}
+            >
+              <FarmIcon name="bell" size={22} />
+              {pendingCount > 0 && (
+                <View accessible={false} style={s.bellBadge}>
+                  <Text style={s.bellCount}>{pendingCount}</Text>
+                </View>
+              )}
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Open profile"
+              onPress={() => router.navigate("/(tabs)/profile")}
+              style={({ pressed }) => [s.headerButton, pressed && s.pressed]}
+            >
+              <Image
+                source={avatarImage}
+                style={s.avatar}
+                contentFit="cover"
+                accessible={false}
+              />
+            </Pressable>
+          </View>
         </View>
+
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Open farm reminders"
-          onPress={() => router.navigate("/(tabs)/notifications")}
-          className="h-[46px] w-[46px] items-center justify-center rounded-[14px] border border-farm-line bg-farm-surface active:opacity-60"
+          accessibilityLabel="Sample weather for Warangal, Telangana. Today, 28 degrees and mostly sunny. Tomorrow, 27 to 34 degrees."
+          onPress={() => setSheet("weather")}
+          style={({ pressed }) => [
+            s.weather,
+            expandWeather && s.weatherStack,
+            pressed && s.pressed,
+          ]}
         >
-          <FarmIcon name="bell" size={21} />
+          <View style={s.weatherItem}>
+            <FarmIcon name="sun" color={c.clay} size={26} />
+            <View style={s.weatherCopy}>
+              <Text style={s.temperature}>28°</Text>
+              <Text style={s.weatherNote}>Mostly sunny</Text>
+            </View>
+          </View>
+          <View style={[s.weatherItem, !expandWeather && s.weatherLocation]}>
+            <FarmIcon name="pin" color={c.forest} size={17} />
+            <View style={s.weatherCopy}>
+              <Text style={s.weatherLabel}>Warangal</Text>
+              <Text style={s.weatherNote}>Telangana</Text>
+            </View>
+          </View>
+          <View style={s.weatherItem}>
+            <FarmIcon name="forecast" color={c.clay} size={23} />
+            <View style={s.weatherCopy}>
+              <Text style={s.weatherLabel}>Tomorrow</Text>
+              <Text style={s.weatherNote}>27° / 34°</Text>
+            </View>
+          </View>
+          <Text style={s.weatherSample}>Sample forecast</Text>
         </Pressable>
-      </View>
 
-      <View className="gap-[12px]">
-        <View className="gap-1">
-          <Text
-            accessibilityRole="header"
-            className="text-[29px] font-semibold leading-[35px] tracking-[-1px] text-farm-ink"
-          >
-            Your farm. Your next steps.
-          </Text>
-          <Text className="text-[13px] leading-5 text-farm-muted">
-            Know what needs care, what is growing, and what comes next.
-          </Text>
-        </View>
-        <View className="flex-row gap-[12px]">
-          {[
-            { value: String(totalAcres), label: "Acres managed" },
-            { value: String(crops.length), label: "Active crops" },
-            { value: String(pending.length), label: "Open tasks" },
-          ].map((metric) => (
-            <View
-              key={metric.label}
-              className="flex-1 gap-1 rounded-[16px] border border-farm-line bg-farm-surface p-[12px]"
-            >
-              <Text className="text-[25px] font-semibold tracking-[-1px] text-farm-forest">
-                {metric.value}
-              </Text>
-              <Text className="text-[10px] leading-4 text-farm-muted">
-                {metric.label}
-              </Text>
-            </View>
-          ))}
-        </View>
-      </View>
-
-      <DashboardSection
-        number="01 / DO FIRST"
-        title="Needs attention"
-        description={
-          pending.length
-            ? `${pending.length} planned activities remain. Tap a checkbox when finished.`
-            : "Your planned activities are complete. Review them in My Farm."
-        }
-        action="All tasks"
-        onPress={() => router.navigate("/(tabs)/farm")}
-      >
-        <View className="gap-[12px] rounded-[16px] bg-farm-forest p-[16px]">
-          <View className="flex-row items-center justify-between gap-[12px]">
-            <Text className="flex-1 text-[13px] font-medium text-farm-surface">
-              Farm activity progress
-            </Text>
-            <Text className="text-[12px] font-semibold text-farm-lime">
-              {completed}/{tasks.length} done
-            </Text>
-          </View>
-          <View className="h-[6px] overflow-hidden rounded-[12px] bg-[#355744]">
-            <View
-              className="h-full rounded-[12px] bg-farm-lime"
-              style={{
-                width: `${tasks.length ? (completed / tasks.length) * 100 : 0}%`,
-              }}
-            />
-          </View>
-        </View>
-        {pending.length ? (
-          <TaskList pendingOnly />
-        ) : (
-          <View className="flex-row items-center gap-[12px] rounded-[16px] bg-farm-sage p-[16px]">
-            <FarmIcon name="check" size={24} />
-            <Text className="flex-1 text-[13px] leading-5 text-farm-forest">
-              All caught up. You can reopen a completed task from My Farm.
-            </Text>
-          </View>
-        )}
-      </DashboardSection>
-
-      <DashboardSection
-        number="02 / KEEP TRACK"
-        title="Crop progress"
-        description="Follow each field’s recorded stage before planning the next activity."
-        action="My Farm"
-        onPress={() => router.navigate("/(tabs)/farm")}
-      >
-        {crops.map((crop) => (
-          <Pressable
-            key={crop.id}
-            accessibilityRole="button"
-            accessibilityLabel={`View ${crop.name}: ${crop.stage}, ${crop.acres} acres`}
-            onPress={() => router.navigate("/(tabs)/farm")}
-            className="gap-[12px] rounded-[16px] border border-farm-line bg-farm-surface p-[16px] active:opacity-70"
-          >
-            <View className="flex-row items-center gap-[12px]">
-              <View
-                className="h-[44px] w-[44px] items-center justify-center rounded-[12px]"
-                style={{ backgroundColor: crop.tone }}
-              >
-                <FarmIcon name="leaf" size={23} />
-              </View>
-              <View className="flex-1 gap-1">
-                <Text className="text-[16px] font-semibold text-farm-ink">
-                  {crop.name}
-                </Text>
-                <Text className="text-[11px] text-farm-muted">
-                  {crop.field} · {crop.acres} acres
-                </Text>
-              </View>
-              <FarmIcon name="arrow" size={17} />
-            </View>
-            <View className="flex-row items-center justify-between gap-[12px]">
-              <Text className="flex-1 text-[12px] font-medium text-farm-forest">
-                {crop.stage}
-              </Text>
-              <Text className="text-[10px] text-farm-muted">
-                {crop.progress}% of demo cycle
-              </Text>
-            </View>
-            <View className="h-[5px] overflow-hidden rounded-[12px] bg-farm-sage">
-              <View
-                className="h-full rounded-[12px] bg-[#7E9D4C]"
-                style={{ width: `${crop.progress}%` }}
+        <View style={[s.hero, expandHero && s.heroExpanded]}>
+          <Image
+            source={heroImage}
+            style={expandHero ? s.heroExpandedImage : StyleSheet.absoluteFill}
+            contentFit="cover"
+            contentPosition="right"
+            accessible={false}
+          />
+          {!expandHero && (
+            <View pointerEvents="none" style={s.heroShade}>
+              <Image
+                source={heroShade}
+                style={StyleSheet.absoluteFill}
+                contentFit="fill"
+                accessible={false}
               />
             </View>
-            <Text className="text-[11px] leading-[18px] text-farm-muted">
-              Sample harvest estimate: {crop.estimate}. This is not a
-              crop-health assessment.
+          )}
+          <View style={[s.heroCopy, expandHero && s.heroExpandedCopy]}>
+            <Text accessibilityRole="header" style={s.heroTitle}>
+              Grow Better,{"\n"}Earn More
             </Text>
-          </Pressable>
-        ))}
-      </DashboardSection>
-
-      <DashboardSection
-        number="03 / PREPARE TO SELL"
-        title="Harvest & sales"
-        description="Know what you have listed, then plan buyers, transport, and storage."
-        action="Market"
-        onPress={() => router.navigate("/(tabs)/market")}
-      >
-        <View className="gap-[16px] rounded-[16px] border border-farm-line bg-farm-surface p-[16px]">
-          <View className="flex-row gap-[16px]">
-            <View className="flex-1 gap-1">
-              <Text className="text-[25px] font-semibold text-farm-forest">
-                {quantityLabel}
-                <Text className="text-[12px] font-normal"> tonnes</Text>
-              </Text>
-              <Text className="text-[11px] text-farm-muted">
-                Listed quantity · demo
-              </Text>
-            </View>
-            <View className="flex-1 gap-1 border-l border-farm-line pl-[16px]">
-              <Text className="text-[25px] font-semibold text-farm-forest">
-                {listings.length}
-              </Text>
-              <Text className="text-[11px] text-farm-muted">
-                Your produce listings
-              </Text>
-            </View>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() =>
-              router.navigate({
-                pathname: "/(tabs)/market",
-                params: { create: "1" },
-              })
-            }
-            className="min-h-[48px] flex-row items-center justify-between gap-[12px] rounded-[14px] bg-farm-forest px-[16px] py-[12px] active:opacity-70"
-          >
-            <Text className="flex-1 text-[14px] font-semibold text-farm-surface">
-              List your harvest
-            </Text>
-            <FarmIcon name="arrow" color="#FFFFFF" size={18} />
-          </Pressable>
-          {listings.slice(0, 2).map((listing) => (
-            <View
-              key={listing.id}
-              className="flex-row items-center justify-between gap-[12px]"
-            >
-              <Text className="flex-1 text-[12px] text-farm-ink">
-                {listing.name} · {listing.quantity} t
-              </Text>
-              <Text className="text-[12px] font-semibold text-farm-forest">
-                {formatRupees(listing.price)} / quintal
-              </Text>
-            </View>
-          ))}
-          <Text className="text-[10px] leading-4 text-farm-muted">
-            Sample asking prices, not live market rates. Listing a crop does not
-            mean it has been sold.
-          </Text>
-        </View>
-      </DashboardSection>
-
-      <DashboardSection
-        number="04 / PLAN AHEAD"
-        title="Prepare your next farm activity"
-        description={`${enquiries.length} demo service enquiries saved. Arrange support before you need it.`}
-      >
-        <View className="flex-row flex-wrap gap-[12px]">
-          {services.map((item) => (
+            <Text style={s.heroSubtitle}>Your complete farming companion</Text>
             <Pressable
-              key={item.service}
               accessibilityRole="button"
-              accessibilityLabel={item.label}
-              onPress={() =>
-                router.navigate({
-                  pathname: "/(tabs)/services",
-                  params: { service: item.service },
-                })
-              }
-              className="min-w-[130px] flex-1 basis-[45%] gap-[12px] rounded-[16px] border border-farm-line bg-farm-surface p-[14px] active:opacity-70"
+              onPress={() => setSheet("features")}
+              style={({ pressed }) => [s.heroButton, pressed && s.pressed]}
             >
-              <FarmIcon name={item.icon} size={23} />
-              <View className="gap-1">
-                <Text className="text-[13px] font-semibold text-farm-ink">
-                  {item.label}
-                </Text>
-                <Text className="text-[11px] leading-[17px] text-farm-muted">
-                  {item.purpose}
-                </Text>
-              </View>
+              <Text style={s.heroButtonLabel}>Explore Features</Text>
+              <FarmIcon name="forward" size={15} color={c.white} />
             </Pressable>
-          ))}
-        </View>
-        <View className="gap-[12px] rounded-[16px] bg-farm-sage p-[16px]">
-          <Text className="text-[15px] font-semibold text-farm-forest">
-            Build a smarter farm, step by step.
-          </Text>
-          <View className="flex-row items-center gap-[12px]">
-            <FarmIcon name="sun" size={20} />
-            <View className="flex-1">
-              <Text className="text-[12px] font-medium text-farm-ink">
-                Local weather & alerts
-              </Text>
-              <Text className="text-[11px] leading-[18px] text-farm-muted">
-                Not connected · no live forecast available
-              </Text>
-            </View>
           </View>
-          <View className="flex-row items-center gap-[12px]">
-            <FarmIcon name="drop" size={20} />
-            <View className="flex-1">
-              <Text className="text-[12px] font-medium text-farm-ink">
-                Soil & irrigation monitoring
-              </Text>
-              <Text className="text-[11px] leading-[18px] text-farm-muted">
-                No sensors linked · readings unavailable
-              </Text>
-            </View>
-          </View>
-          <Text className="text-[11px] leading-[18px] text-farm-muted">
-            Keep field records now. Weather and device integrations can build on
-            them when connected.
-          </Text>
         </View>
-      </DashboardSection>
+      </View>
 
-      <Text className="text-[10px] leading-4 text-farm-muted">
-        Demo farm: crops, quantities, prices, and activity plans are examples.
-        Changes remain local and reset when you leave the demo or restart the
-        app.
-      </Text>
+      <View style={s.section}>
+        <SectionHeading
+          title="Quick Access"
+          action="See All"
+          onPress={() => setSheet("features")}
+        />
+        {Array.from(
+          { length: Math.ceil(quickAccess.length / columns) },
+          (_, row) => (
+            <View key={row} style={[s.tileRow, s.quickAccessRow]}>
+              {quickAccess
+                .slice(row * columns, (row + 1) * columns)
+                .map((item) => (
+                  <Pressable
+                    key={item.label}
+                    accessibilityRole="button"
+                    onPress={() => openShortcut(item)}
+                    style={({ pressed }) => [
+                      s.tile,
+                      { backgroundColor: item.background },
+                      pressed && s.pressed,
+                    ]}
+                  >
+                    <FarmIcon name={item.icon} color={item.color} size={24} />
+                    <Text style={s.tileLabel}>{item.label}</Text>
+                  </Pressable>
+                ))}
+              {quickAccess.length - row * columns < columns &&
+                Array.from(
+                  { length: columns - (quickAccess.length % columns) },
+                  (_, index) => <View key={index} style={s.tileSpacer} />,
+                )}
+            </View>
+          ),
+        )}
+      </View>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Get started with crop protection and farm security"
+        onPress={() => router.navigate(serviceRoute("Expert support"))}
+        style={({ pressed }) => [s.protection, pressed && s.pressed]}
+      >
+        <View style={s.protectionMain}>
+          <View style={s.shield}>
+            <FarmIcon name="shield" color={c.forest} size={25} />
+          </View>
+          <View style={s.protectionCopy}>
+            <Text style={s.protectionTitle}>
+              Crop Protection &amp; Farm Security
+            </Text>
+            <Text style={s.protectionBody}>
+              Get guidance on wildlife damage, pests and crop diseases.
+            </Text>
+            <View style={s.protectionAction}>
+              <Text style={s.protectionActionLabel}>Get Started</Text>
+              <FarmIcon name="forward" size={13} color={c.forest} />
+            </View>
+          </View>
+        </View>
+        <Image
+          source={protectionImage}
+          style={s.protectionImage}
+          contentFit="cover"
+          accessible={false}
+        />
+      </Pressable>
+
+      <View style={s.section}>
+        <SectionHeading
+          title="Market Price Trend"
+          action="View Details"
+          onPress={() => setSheet("market")}
+        />
+        <Text style={s.marketNote}>Sample prices per tonne</Text>
+        {Array.from(
+          { length: marketPrices.length / marketColumns },
+          (_, row) => (
+            <View key={row} style={s.tileRow}>
+              {marketPrices
+                .slice(row * marketColumns, (row + 1) * marketColumns)
+                .map((item) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${item.crop}, ${formatRupees(item.price)} per tonne, up ${item.change} percent. View sample price details.`}
+                    key={item.crop}
+                    onPress={() => setSheet("market")}
+                    style={({ pressed }) => [
+                      s.marketCard,
+                      pressed && s.pressed,
+                    ]}
+                  >
+                    <Image
+                      source={item.image}
+                      style={s.marketImage}
+                      contentFit="cover"
+                      accessible={false}
+                    />
+                    <View style={s.marketInfo}>
+                      <Text style={s.cropName}>{item.crop}</Text>
+                      <Text style={s.price}>{formatRupees(item.price)}</Text>
+                      <Text style={s.priceChange}>↑ {item.change}%</Text>
+                    </View>
+                  </Pressable>
+                ))}
+            </View>
+          ),
+        )}
+      </View>
+
+      <Pressable
+        accessibilityRole="button"
+        onPress={() =>
+          router.navigate({ pathname: marketRoute, params: { create: "1" } })
+        }
+        style={({ pressed }) => [s.announcement, pressed && s.pressed]}
+      >
+        <FarmIcon name="megaphone" size={24} color={c.clay} />
+        <View style={s.announcementCopy}>
+          <Text style={s.announcementTitle}>Sell your harvest on FarmEase</Text>
+          <Text style={s.announcementBody}>
+            Create a demo listing in Marketplace.
+          </Text>
+        </View>
+        <FarmIcon name="forward" size={17} color={c.clay} />
+      </Pressable>
+
+      <DashboardModal
+        title={sheetTitle ?? ""}
+        visible={sheet !== null}
+        onClose={() => setSheet(null)}
+      >
+        {sheet === "features" && (
+          <>
+            {quickAccess.map((item) => (
+              <Pressable
+                key={item.label}
+                accessibilityRole="button"
+                onPress={() => openShortcut(item)}
+                style={({ pressed }) => [s.featureRow, pressed && s.pressed]}
+              >
+                <FarmIcon name={item.icon} color={item.color} />
+                <Text style={s.featureLabel}>{item.label}</Text>
+                <FarmIcon name="forward" size={17} />
+              </Pressable>
+            ))}
+            <FarmButton
+              title="See all farm services"
+              onPress={() => {
+                setSheet(null);
+                router.navigate("/(tabs)/services");
+              }}
+            />
+          </>
+        )}
+        {sheet === "market" && (
+          <>
+            <Text style={dashboardStyles.body}>
+              Illustrative prices per tonne and percentage changes. Live market
+              rates are unavailable in this demo.
+            </Text>
+            {marketPrices.map((item) => (
+              <View key={item.crop} style={[s.featureRow, s.marketDetailRow]}>
+                <Text style={s.featureLabel}>{item.crop}</Text>
+                <Text style={s.price}>{formatRupees(item.price)}</Text>
+                <Text style={s.priceChange}>↑ {item.change}%</Text>
+              </View>
+            ))}
+            <FarmButton
+              title="Open Marketplace"
+              onPress={() => {
+                setSheet(null);
+                router.navigate(marketRoute);
+              }}
+            />
+          </>
+        )}
+        {details && <Text style={dashboardStyles.body}>{details.message}</Text>}
+        {details && "action" in details && (
+          <FarmButton
+            title={details.action}
+            onPress={() => {
+              setSheet(null);
+              router.navigate(details.href);
+            }}
+          />
+        )}
+      </DashboardModal>
     </DashboardPage>
   );
 }
+
+const s = StyleSheet.create({
+  topGroup: { gap: 10 },
+  header: { flexDirection: "row", alignItems: "center", gap: 8 },
+  brand: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8 },
+  brandMark: {
+    width: 40,
+    height: 40,
+    borderRadius: 15,
+    backgroundColor: c.lime,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  brandCopy: { flex: 1, gap: 1 },
+  wordmark: {
+    color: c.forest,
+    fontSize: 24,
+    fontWeight: "800",
+    letterSpacing: -0.7,
+  },
+  tagline: { color: c.ink, fontSize: 10, fontWeight: "500" },
+  headerActions: { flexDirection: "row", alignItems: "center" },
+  headerButton: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  bellBadge: {
+    position: "absolute",
+    top: 1,
+    right: 3,
+    minWidth: 15,
+    minHeight: 15,
+    borderRadius: 10,
+    paddingHorizontal: 3,
+    backgroundColor: c.error,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  bellCount: { color: c.white, fontSize: 9, fontWeight: "700" },
+  avatar: { width: 37, height: 37, borderRadius: 19, backgroundColor: c.sage },
+  weather: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: c.line,
+    backgroundColor: c.sage,
+    gap: 7,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  weatherStack: { flexDirection: "column", alignItems: "stretch" },
+  weatherItem: { flex: 1, flexDirection: "row", alignItems: "center", gap: 5 },
+  weatherCopy: { flexShrink: 1 },
+  weatherLocation: {
+    borderLeftWidth: 1,
+    borderLeftColor: c.line,
+    paddingLeft: 7,
+  },
+  weatherLabel: { fontSize: 11, fontWeight: "700", color: c.ink },
+  temperature: { fontSize: 19, fontWeight: "800", color: c.forest },
+  weatherNote: { color: c.ink, fontSize: 10 },
+  weatherSample: { width: "100%", color: c.ink, fontSize: 9 },
+  hero: {
+    minHeight: 170,
+    overflow: "hidden",
+    borderRadius: 20,
+    backgroundColor: c.sage,
+    justifyContent: "center",
+  },
+  heroExpanded: { justifyContent: "flex-start" },
+  heroExpandedImage: { width: "100%", height: 130 },
+  heroShade: { position: "absolute", top: 0, bottom: 0, left: 0, width: "69%" },
+  heroCopy: { width: "63%", padding: 14, gap: 7, alignItems: "flex-start" },
+  heroExpandedCopy: { width: "100%" },
+  heroTitle: {
+    color: c.forest,
+    fontSize: 27,
+    fontWeight: "800",
+    letterSpacing: -0.7,
+  },
+  heroSubtitle: {
+    color: c.ink,
+    fontSize: 12,
+    fontWeight: "600",
+    lineHeight: 16,
+  },
+  heroButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    minHeight: 44,
+    borderRadius: 22,
+    backgroundColor: c.clay,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    maxWidth: "100%",
+  },
+  heroButtonLabel: {
+    color: c.white,
+    fontSize: 12,
+    fontWeight: "700",
+    flexShrink: 1,
+  },
+  pressed: { opacity: 0.72 },
+  section: { gap: 7 },
+  sectionHeading: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+  sectionTitle: {
+    color: c.ink,
+    fontSize: 18,
+    fontWeight: "800",
+    letterSpacing: -0.4,
+    flex: 1,
+  },
+  textAction: {
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    gap: 4,
+    maxWidth: "44%",
+  },
+  textActionLabel: {
+    color: c.clay,
+    fontSize: 12,
+    fontWeight: "700",
+    flexShrink: 1,
+  },
+  tileRow: { flexDirection: "row", gap: 6 },
+  quickAccessRow: { gap: quickAccessGap },
+  tile: {
+    flex: 1,
+    minHeight: 72,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+    borderRadius: 14,
+    paddingVertical: 7,
+    paddingHorizontal: tileHorizontalPadding,
+  },
+  tileSpacer: { flex: 1 },
+  tileLabel: {
+    color: c.ink,
+    fontSize: 10,
+    fontWeight: "700",
+    lineHeight: 13,
+    textAlign: "center",
+  },
+  protection: {
+    flexDirection: "row",
+    backgroundColor: c.sage,
+    borderRadius: 17,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: c.line,
+  },
+  protectionMain: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "flex-start",
+    padding: 10,
+    gap: 7,
+  },
+  shield: {
+    borderRadius: 12,
+    backgroundColor: c.lime,
+    width: 36,
+    height: 38,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  protectionCopy: { flex: 1, gap: 3 },
+  protectionTitle: { color: c.forest, fontSize: 13, fontWeight: "800" },
+  protectionBody: { color: c.ink, fontSize: 11 },
+  protectionAction: {
+    marginTop: 2,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
+  protectionActionLabel: {
+    color: c.forest,
+    fontSize: 11,
+    fontWeight: "800",
+    flexShrink: 1,
+  },
+  protectionImage: { width: "29%", alignSelf: "stretch" },
+  marketNote: { color: c.ink, fontSize: 10, marginTop: -5 },
+  marketCard: {
+    flex: 1,
+    backgroundColor: c.white,
+    borderWidth: 1,
+    borderColor: c.line,
+    borderRadius: 14,
+    overflow: "hidden",
+  },
+  marketImage: { width: "100%", aspectRatio: 1.7, backgroundColor: c.peach },
+  marketInfo: {
+    paddingHorizontal: 2,
+    paddingVertical: 5,
+    gap: 2,
+    alignItems: "center",
+  },
+  cropName: {
+    color: c.ink,
+    fontSize: 10,
+    fontWeight: "600",
+    textAlign: "center",
+  },
+  price: {
+    color: c.ink,
+    fontSize: 12,
+    fontWeight: "800",
+    fontVariant: ["tabular-nums"],
+    textAlign: "center",
+  },
+  priceChange: {
+    color: c.forest,
+    fontSize: 10,
+    fontWeight: "700",
+    textAlign: "center",
+  },
+  announcement: {
+    minHeight: 52,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+    padding: 10,
+    borderRadius: 15,
+    backgroundColor: c.peach,
+  },
+  announcementCopy: { flex: 1, gap: 2 },
+  announcementTitle: { color: c.ink, fontSize: 12, fontWeight: "800" },
+  announcementBody: { color: c.ink, fontSize: 10 },
+  featureRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+    minHeight: 44,
+    padding: 8,
+    borderRadius: 12,
+    backgroundColor: c.white,
+  },
+  featureLabel: { color: c.ink, fontSize: 14, fontWeight: "600", flex: 1 },
+  marketDetailRow: { flexWrap: "wrap" },
+});
