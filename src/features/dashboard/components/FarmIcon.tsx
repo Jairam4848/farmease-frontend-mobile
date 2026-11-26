@@ -32,6 +32,7 @@ const paths = {
   shield: '<path d="m12 2 8 3v6c0 5-3 8-8 11-5-3-8-6-8-11V5l8-3Z"/><path d="m8 12 3 3 5-6"/>',
   megaphone: '<path d="M3 10v4l4 1 13 4V5L7 9l-4 1Zm4-1v6l2 5h3l-2-4m12-6v4"/>',
   forward: '<path d="M4 12h15m-5-5 5 5-5 5"/>',
+  chevron: '<path d="m9 5 7 7-7 7"/>',
 } as const;
 
 export type FarmIconName = keyof typeof paths;

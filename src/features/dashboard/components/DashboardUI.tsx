@@ -36,41 +36,17 @@ export function DashboardPage({
   accent,
   eyebrow = "YOUR FARM, IN FOCUS",
   compact = false,
+  animateEntrance = true,
 }: {
   children: ReactNode;
   title?: string;
   accent?: string;
   eyebrow?: string;
   compact?: boolean;
+  animateEntrance?: boolean;
 }) {
   const insets = useSafeAreaInsets();
-  const [entrance] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    let mounted = true;
-    let animation: Animated.CompositeAnimation | undefined;
-    AccessibilityInfo.isReduceMotionEnabled().then(
-      (reduced) => {
-        if (!mounted) return;
-        if (reduced) entrance.setValue(1);
-        else {
-          animation = Animated.timing(entrance, {
-            toValue: 1,
-            duration: 550,
-            easing: Easing.out(Easing.cubic),
-            useNativeDriver: true,
-          });
-          animation.start();
-        }
-      },
-      () => {
-        if (mounted) entrance.setValue(1);
-      },
-    );
-    return () => {
-      mounted = false;
-      animation?.stop();
-    };
-  }, [entrance]);
+  const gap = compact ? 18 : 24;
   return (
     <SafeAreaView style={s.screen} edges={["top", "left", "right"]}>
       <StatusBar style="dark" />
@@ -101,24 +77,68 @@ export function DashboardPage({
             </Text>
           </View>
         )}
-        <Animated.View
-          style={{
-            gap: compact ? 18 : 24,
-            opacity: entrance,
-            transform: [
-              {
-                translateY: entrance.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [14, 0],
-                }),
-              },
-            ],
-          }}
-        >
-          {children}
-        </Animated.View>
+        {animateEntrance ? (
+          <DashboardEntrance gap={gap}>{children}</DashboardEntrance>
+        ) : (
+          <View style={{ gap }}>{children}</View>
+        )}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function DashboardEntrance({
+  children,
+  gap,
+}: {
+  children: ReactNode;
+  gap: number;
+}) {
+  const [entrance] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    let mounted = true;
+    let animation: Animated.CompositeAnimation | undefined;
+    AccessibilityInfo.isReduceMotionEnabled().then(
+      (reduced) => {
+        if (!mounted) return;
+        if (reduced) entrance.setValue(1);
+        else {
+          animation = Animated.timing(entrance, {
+            toValue: 1,
+            duration: 550,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: true,
+          });
+          animation.start();
+        }
+      },
+      () => {
+        if (mounted) entrance.setValue(1);
+      },
+    );
+    return () => {
+      mounted = false;
+      animation?.stop();
+    };
+  }, [entrance]);
+
+  return (
+    <Animated.View
+      style={{
+        gap,
+        opacity: entrance,
+        transform: [
+          {
+            translateY: entrance.interpolate({
+              inputRange: [0, 1],
+              outputRange: [14, 0],
+            }),
+          },
+        ],
+      }}
+    >
+      {children}
+    </Animated.View>
   );
 }
 

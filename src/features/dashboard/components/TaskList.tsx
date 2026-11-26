@@ -1,50 +1,92 @@
-import { Pressable, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useDemoFarm } from "../demo-store";
+import { farmColors as c } from "../theme";
 import { FarmIcon } from "./FarmIcon";
 
 export function TaskList({
   limit,
   pendingOnly = false,
+  taskId,
 }: {
   limit?: number;
   pendingOnly?: boolean;
+  taskId?: string;
 }) {
   const { tasks, toggleTask } = useDemoFarm();
-  const visibleTasks = (
-    pendingOnly ? tasks.filter((task) => !task.done) : tasks
-  ).slice(0, limit);
+  const visibleTasks = tasks
+    .filter(
+      (task) => (!pendingOnly || !task.done) && (!taskId || task.id === taskId),
+    )
+    .slice(0, limit);
+
+  if (!visibleTasks.length) {
+    return <Text style={s.empty}>No activities to show.</Text>;
+  }
+
   return (
-    <View className="rounded-[16px] border border-farm-line bg-farm-surface px-[16px]">
+    <View style={s.list}>
       {visibleTasks.map((task, index) => (
         <Pressable
           key={task.id}
           accessibilityRole="checkbox"
           aria-checked={task.done}
-          accessibilityLabel={`${task.title}, ${task.crop}, ${task.time}`}
+          accessibilityLabel={[task.title, task.crop, task.time].join(", ")}
           onPress={() => toggleTask(task.id)}
-          className={`min-h-[76px] flex-row items-center gap-[12px] py-[14px] active:opacity-60 ${index > 0 ? "border-t border-farm-line" : ""}`}
+          style={({ pressed }) => [
+            s.row,
+            index > 0 && s.divider,
+            pressed && s.pressed,
+          ]}
         >
-          <View
-            className={`h-6 w-6 items-center justify-center rounded-[12px] border ${task.done ? "border-farm-forest bg-farm-forest" : "border-[#AEBBA0] bg-farm-surface"}`}
-          >
-            {task.done && <FarmIcon name="check" size={14} color="#FFFDF6" />}
+          <View style={[s.checkbox, task.done && s.checked]}>
+            {task.done && <FarmIcon name="check" size={15} color={c.white} />}
           </View>
-          <View className="flex-1 gap-1">
-            <Text
-              className={`text-[13px] font-medium ${task.done ? "text-farm-muted line-through" : "text-farm-ink"}`}
-            >
+          <View style={s.copy}>
+            <Text style={[s.title, task.done && s.completed]}>
               {task.title}
             </Text>
-            <Text className="text-[11px] leading-4 text-farm-muted">
-              {task.crop}
-            </Text>
+            <Text style={s.subtitle}>{task.crop}</Text>
           </View>
-          <Text className="max-w-[70px] text-right text-[10px] leading-4 text-farm-clay">
-            {task.time}
-          </Text>
+          <Text style={s.time}>{task.time}</Text>
         </Pressable>
       ))}
     </View>
   );
 }
+
+const s = StyleSheet.create({
+  list: {
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: c.line,
+    backgroundColor: c.white,
+    paddingHorizontal: 10,
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    minHeight: 54,
+    paddingVertical: 8,
+    gap: 9,
+  },
+  divider: { borderTopWidth: 1, borderTopColor: c.line },
+  pressed: { opacity: 0.65 },
+  checkbox: {
+    width: 25,
+    height: 25,
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: c.muted,
+    backgroundColor: c.sage,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  checked: { borderColor: c.forest, backgroundColor: c.forest },
+  copy: { flex: 1, gap: 2 },
+  title: { color: c.ink, fontSize: 13, fontWeight: "700" },
+  completed: { textDecorationLine: "line-through" },
+  subtitle: { color: c.ink, fontSize: 11 },
+  time: { color: c.clay, fontSize: 11, textAlign: "right", maxWidth: "30%" },
+  empty: { color: c.ink, fontSize: 13 },
+});

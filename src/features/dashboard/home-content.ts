@@ -43,9 +43,9 @@ export type FeatureDetail = keyof typeof featureDetails;
 
 type QuickAccessItem = {
   label: string;
+  shortcutLabel?: string;
   icon: FarmIconName;
   background: string;
-  color: string;
   destination: Href | { detail: FeatureDetail | "market" };
 };
 
@@ -54,70 +54,70 @@ export const quickAccess: QuickAccessItem[] = [
     label: "Crop Management",
     icon: "sprout",
     background: c.sage,
-    color: c.forest,
     destination: farmRoute,
   },
   {
     label: "Crop Rotation",
     icon: "rotation",
     background: c.peach,
-    color: c.clay,
     destination: { detail: "rotation" },
   },
   {
     label: "Cold Storage",
     icon: "snow",
     background: c.sage,
-    color: c.forest,
     destination: serviceRoute("Storage"),
   },
   {
     label: "Market Price",
     icon: "trend",
     background: c.sage,
-    color: c.forest,
     destination: { detail: "market" },
   },
   {
     label: "Marketplace",
+    shortcutLabel: "Market",
     icon: "cart",
     background: c.peach,
-    color: c.clay,
     destination: marketRoute,
   },
   {
     label: "Community Forum",
     icon: "community",
     background: c.sage,
-    color: c.forest,
     destination: { detail: "community" },
   },
   {
     label: "Agricultural Tips",
     icon: "sun",
     background: c.peach,
-    color: c.clay,
     destination: serviceRoute("Expert support"),
   },
   {
     label: "Irrigation Management",
+    shortcutLabel: "Irrigation",
     icon: "drop",
     background: c.sage,
-    color: c.forest,
     destination: { detail: "irrigation" },
   },
   {
     label: "Agricultural Jobs",
+    shortcutLabel: "Farm jobs",
     icon: "briefcase",
     background: c.peach,
-    color: c.clay,
     destination: serviceRoute("Labour"),
+  },
+  {
+    label: "Crop Protection",
+    shortcutLabel: "Crop care",
+    icon: "shield",
+    background: c.sage,
+    destination: serviceRoute("Expert support"),
   },
   {
     label: "Weather Reports",
     icon: "forecast",
     background: c.sage,
-    color: c.forest,
     destination: { detail: "weather" },
   },
 ];
