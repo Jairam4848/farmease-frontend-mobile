@@ -1,25 +1,45 @@
 import { StatusBar } from "expo-status-bar";
 import {
-  type ComponentProps, type ReactNode, useEffect, useId, useState,
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useId,
+  useState,
 } from "react";
 import {
-  AccessibilityInfo, Animated, Easing, KeyboardAvoidingView, Modal,
-  Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 import {
-  SafeAreaView, useSafeAreaInsets,
+  SafeAreaView,
+  useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
 import { farmColors as c, farmSerif } from "../theme";
 import { FarmIcon } from "./FarmIcon";
 
 export function DashboardPage({
-  children, title, accent, eyebrow = "YOUR FARM, IN FOCUS",
+  children,
+  title,
+  accent,
+  eyebrow = "YOUR FARM, IN FOCUS",
+  compact = false,
 }: {
   children: ReactNode;
   title?: string;
   accent?: string;
   eyebrow?: string;
+  compact?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   const [entrance] = useState(() => new Animated.Value(0));
@@ -52,8 +72,14 @@ export function DashboardPage({
   return (
     <SafeAreaView style={s.screen} edges={["top", "left", "right"]}>
       <StatusBar style="dark" />
-      <ScrollView  contentContainerStyle={[
-          s.page, { paddingBottom: 58 + 6 + Math.max(insets.bottom, 8) + 24 },
+      <ScrollView
+        contentContainerStyle={[
+          s.page,
+          compact && { paddingHorizontal: 16, paddingTop: 16 },
+          {
+            paddingBottom:
+              58 + 6 + Math.max(insets.bottom, 8) + (compact ? 16 : 24),
+          },
         ]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -72,7 +98,7 @@ export function DashboardPage({
         )}
         <Animated.View
           style={{
-            gap: 24,
+            gap: compact ? 18 : 24,
             opacity: entrance,
             transform: [
               {

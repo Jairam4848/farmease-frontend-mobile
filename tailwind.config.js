@@ -9,7 +9,22 @@ module.exports = {
   ],
   presets: [require("nativewind/preset")],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        farm: {
+          paper: "#F5F3E9",
+          surface: "#FFFDF6",
+          forest: "#153C2E",
+          ink: "#20382A",
+          muted: "#617260",
+          line: "#DFE3D3",
+          lime: "#D8ED91",
+          sage: "#E8EDDC",
+          clay: "#AF5436",
+          peach: "#F3DFCD",
+        },
+      },
+    },
   },
   plugins: [],
 };
