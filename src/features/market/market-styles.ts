@@ -2,18 +2,25 @@ import { StyleSheet } from "react-native";
 
 import { farmColors as c } from "@/features/dashboard/theme";
 
-export const listingGap = 6;
+export const marketContentSpacing = {
+  horizontalPadding: 14,
+  topPadding: 12,
+  sectionGap: 15,
+};
+
+export const listingGap = 8;
+export const categoryGap = 7;
 
 export const marketStyles = StyleSheet.create({
-  section: { gap: 4 },
-  searchRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  section: { gap: 6 },
+  searchRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   search: {
     flex: 1,
-    minHeight: 44,
+    minHeight: 48,
     flexDirection: "row",
     alignItems: "center",
-    gap: 7,
-    paddingHorizontal: 9,
+    gap: 9,
+    paddingHorizontal: 12,
     backgroundColor: c.white,
     borderColor: c.line,
     borderWidth: 1,
@@ -21,10 +28,10 @@ export const marketStyles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    minHeight: 44,
+    minHeight: 48,
     paddingVertical: 5,
     color: c.ink,
-    fontSize: 13,
+    fontSize: 14,
   },
   clearSearch: {
     minHeight: 44,
@@ -33,22 +40,22 @@ export const marketStyles = StyleSheet.create({
     justifyContent: "center",
   },
   filterButton: {
-    width: 44,
-    height: 44,
+    width: 48,
+    height: 48,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: c.line,
     backgroundColor: c.white,
   },
   filterButtonSelected: { backgroundColor: c.lime, borderColor: c.forest },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 5 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
   chip: {
     minHeight: 44,
     borderRadius: 13,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
     backgroundColor: c.sage,
     justifyContent: "center",
   },
@@ -85,8 +92,8 @@ export const marketStyles = StyleSheet.create({
     minHeight: 53,
     flexDirection: "row",
     alignItems: "center",
-    gap: 7,
-    paddingVertical: 5,
+    gap: 9,
+    paddingVertical: 7,
   },
   samplePhoto: {
     width: 42,

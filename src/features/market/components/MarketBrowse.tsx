@@ -9,6 +9,7 @@ import { workspaceStyles } from "@/features/dashboard/components/FarmWorkspaceUI
 import { farmColors as c } from "@/features/dashboard/theme";
 
 import { illustratedCategories, marketSellerPhoto } from "../market-content";
+import { categoryGap } from "../market-styles";
 
 const bannerFade = {
   uri: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
@@ -29,7 +30,7 @@ export function MarketSectionHeading({
 }) {
   return (
     <View style={s.heading}>
-      <FarmIcon name={icon} size={19} color={c.clay} />
+      <FarmIcon name={icon} size={17} color={c.forest} />
       <Text accessibilityRole="header" style={s.headingTitle}>
         {title}
       </Text>
@@ -44,7 +45,7 @@ export function MarketSectionHeading({
           ]}
         >
           <Text style={s.headingActionLabel}>{action}</Text>
-          <FarmIcon name="forward" size={15} color={c.clay} />
+          <FarmIcon name="forward" size={14} color={c.forest} />
         </Pressable>
       )}
     </View>
@@ -65,18 +66,19 @@ export function SellerBanner({
         contentFit="cover"
         contentPosition="right"
         accessible={false}
-        style={StyleSheet.absoluteFill}
+        style={expanded ? s.bannerPhotoExpanded : StyleSheet.absoluteFill}
       />
-      <Image
-        source={bannerFade}
-        contentFit="fill"
-        accessible={false}
-        style={[s.bannerFade, expanded && s.bannerFadeExpanded]}
-      />
+      {!expanded && (
+        <Image
+          source={bannerFade}
+          contentFit="fill"
+          accessible={false}
+          style={s.bannerFade}
+        />
+      )}
       <View style={[s.bannerCopy, expanded && s.bannerCopyExpanded]}>
         <Text accessibilityRole="header" style={s.bannerTitle}>
-          Sell your{"\n"}farm produce{"\n"}
-          <Text style={s.bannerAccent}>directly</Text>
+          Sell your harvest
         </Text>
         <Text style={s.bannerDetail}>Set your own asking price.</Text>
         <Pressable
@@ -178,10 +180,10 @@ const s = StyleSheet.create({
   heading: {
     minHeight: 29,
     flexDirection: "row",
-    gap: 6,
+    gap: 7,
     alignItems: "center",
   },
-  headingTitle: { flex: 1, fontSize: 15, fontWeight: "700", color: c.ink },
+  headingTitle: { flex: 1, fontSize: 16, fontWeight: "700", color: c.ink },
   headingAction: {
     minHeight: 44,
     maxWidth: "48%",
@@ -192,52 +194,52 @@ const s = StyleSheet.create({
   headingActionLabel: {
     flexShrink: 1,
     fontSize: 12,
-    fontWeight: "700",
-    color: c.clay,
+    fontWeight: "600",
+    color: c.forest,
   },
   banner: {
-    minHeight: 170,
+    minHeight: 165,
     justifyContent: "center",
     overflow: "hidden",
-    borderRadius: 17,
-    backgroundColor: c.peach,
+    borderRadius: 18,
+    backgroundColor: c.white,
   },
   bannerFade: {
     position: "absolute",
     top: 0,
     bottom: 0,
     left: 0,
-    width: "69%",
+    width: "73%",
   },
-  bannerFadeExpanded: { width: "100%" },
-  bannerCopy: { width: "56%", padding: 12, alignItems: "flex-start", gap: 5 },
-  bannerCopyExpanded: { width: "80%" },
+  bannerPhotoExpanded: { width: "100%", height: 120 },
+  bannerCopy: { width: "60%", padding: 14, alignItems: "flex-start", gap: 6 },
+  bannerCopyExpanded: { width: "100%" },
   bannerTitle: {
     color: c.ink,
-    fontSize: 23,
-    fontWeight: "800",
-    letterSpacing: -0.55,
+    fontSize: 21,
+    fontWeight: "700",
+    letterSpacing: -0.25,
   },
-  bannerAccent: { color: c.clay },
   bannerDetail: { color: c.ink, fontSize: 12, fontWeight: "500" },
   sellAction: {
     minHeight: 44,
     alignItems: "center",
     flexDirection: "row",
     gap: 5,
-    paddingHorizontal: 9,
-    paddingVertical: 4,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
     borderRadius: 13,
     marginTop: 2,
     backgroundColor: c.clay,
   },
-  sellLabel: { flexShrink: 1, color: c.white, fontSize: 12, fontWeight: "700" },
-  categoryTrack: { gap: 5 },
+  sellLabel: { flexShrink: 1, color: c.white, fontSize: 12, fontWeight: "600" },
+  categoryTrack: { gap: categoryGap },
   category: {
-    minHeight: 69,
-    padding: 2,
-    gap: 2,
-    borderRadius: 11,
+    minHeight: 74,
+    padding: 3,
+    paddingBottom: 5,
+    gap: 4,
+    borderRadius: 13,
     alignItems: "center",
     justifyContent: "space-between",
     borderWidth: 1,
@@ -246,26 +248,26 @@ const s = StyleSheet.create({
   categorySelected: { borderColor: c.forest, backgroundColor: c.sage },
   categoryPhoto: {
     width: "100%",
-    height: 42,
+    height: 44,
     borderRadius: 8,
     backgroundColor: c.white,
   },
   categoryLabel: {
     color: c.ink,
     textAlign: "center",
-    fontSize: 9,
-    fontWeight: "700",
+    fontSize: 10,
+    fontWeight: "600",
   },
-  moreIcon: { height: 42, alignItems: "center", justifyContent: "center" },
-  listingName: { color: c.ink, fontSize: 13, fontWeight: "700" },
-  listingMeta: { color: c.ink, fontSize: 10 },
+  moreIcon: { height: 44, alignItems: "center", justifyContent: "center" },
+  listingName: { color: c.ink, fontSize: 13, fontWeight: "600" },
+  listingMeta: { color: c.ink, fontSize: 11 },
   transport: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    padding: 8,
-    minHeight: 52,
-    borderRadius: 13,
+    gap: 10,
+    padding: 11,
+    minHeight: 56,
+    borderRadius: 15,
     backgroundColor: c.peach,
   },
   transportCopy: { flex: 1, gap: 2 },

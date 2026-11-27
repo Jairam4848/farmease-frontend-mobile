@@ -64,7 +64,7 @@ export function MarketTrend({
 }
 
 const s = StyleSheet.create({
-  listingName: { color: c.ink, fontSize: 13, fontWeight: "700" },
+  listingName: { color: c.ink, fontSize: 13, fontWeight: "600" },
   listingPrice: {
     color: c.forest,
     fontSize: 13,
@@ -72,12 +72,12 @@ const s = StyleSheet.create({
     fontVariant: ["tabular-nums"],
   },
   trend: {
-    minHeight: 76,
+    minHeight: 82,
     flexDirection: "row",
     alignItems: "center",
-    gap: 7,
-    padding: 6,
-    borderRadius: 13,
+    gap: 9,
+    padding: 9,
+    borderRadius: 15,
     borderWidth: 1,
     borderColor: c.line,
     backgroundColor: c.white,
@@ -104,20 +104,20 @@ const s = StyleSheet.create({
     flex: 1,
     borderLeftWidth: 1,
     borderColor: c.line,
-    paddingLeft: 6,
+    paddingLeft: 8,
     gap: 1,
   },
   chartStacked: {
     borderLeftWidth: 0,
     borderTopWidth: 1,
     paddingLeft: 0,
-    paddingTop: 5,
+    paddingTop: 7,
   },
   chartImage: { width: "100%", height: 43 },
   chartLabel: {
     color: c.ink,
     textAlign: "right",
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: "500",
   },
 });

@@ -55,6 +55,7 @@ export function MarketListingCard({
         </Text>
         <View style={s.listingAction}>
           <Text style={s.listingActionLabel}>View listing</Text>
+          <FarmIcon name="chevron" size={12} color={c.forest} />
         </View>
       </View>
     </Pressable>
@@ -67,12 +68,12 @@ const s = StyleSheet.create({
     backgroundColor: c.white,
     borderColor: c.line,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 15,
   },
   listingPhoto: { width: "100%", aspectRatio: 1.65, backgroundColor: c.sage },
   placeholder: { justifyContent: "center", alignItems: "center" },
-  listingCopy: { flex: 1, padding: 5, gap: 3 },
-  listingName: { color: c.ink, fontSize: 13, fontWeight: "700" },
+  listingCopy: { flex: 1, padding: 7, gap: 4 },
+  listingName: { color: c.ink, fontSize: 13, fontWeight: "600" },
   listingPrice: {
     color: c.forest,
     fontSize: 13,
@@ -82,19 +83,18 @@ const s = StyleSheet.create({
   unit: { color: c.ink, fontSize: 10, fontWeight: "500" },
   listingMeta: { color: c.ink, fontSize: 10 },
   listingAction: {
-    minHeight: 28,
-    justifyContent: "center",
+    minHeight: 29,
+    flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
+    gap: 2,
     marginTop: "auto",
-    paddingVertical: 4,
-    paddingHorizontal: 2,
-    borderRadius: 8,
-    backgroundColor: c.clay,
+    paddingTop: 4,
   },
   listingActionLabel: {
-    textAlign: "center",
-    color: c.white,
-    fontSize: 10,
-    fontWeight: "700",
+    flexShrink: 1,
+    color: c.forest,
+    fontSize: 11,
+    fontWeight: "600",
   },
 });

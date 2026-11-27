@@ -29,6 +29,7 @@ import { farmColors as c, farmSerif } from "../theme";
 import { FarmIcon } from "./FarmIcon";
 
 export const compactDashboardHorizontalPadding = 10;
+export const dashboardPageMaxWidth = 560;
 
 export function DashboardPage({
   children,
@@ -37,6 +38,7 @@ export function DashboardPage({
   eyebrow = "YOUR FARM, IN FOCUS",
   compact = false,
   animateEntrance = true,
+  contentSpacing,
 }: {
   children: ReactNode;
   title?: string;
@@ -44,9 +46,14 @@ export function DashboardPage({
   eyebrow?: string;
   compact?: boolean;
   animateEntrance?: boolean;
+  contentSpacing?: {
+    horizontalPadding: number;
+    topPadding: number;
+    sectionGap: number;
+  };
 }) {
   const insets = useSafeAreaInsets();
-  const gap = compact ? 11 : 24;
+  const gap = contentSpacing?.sectionGap ?? (compact ? 11 : 24);
   return (
     <SafeAreaView style={s.screen} edges={["top", "left", "right"]}>
       <StatusBar style="dark" />
@@ -56,6 +63,10 @@ export function DashboardPage({
           compact && {
             paddingHorizontal: compactDashboardHorizontalPadding,
             paddingTop: 9,
+          },
+          contentSpacing && {
+            paddingHorizontal: contentSpacing.horizontalPadding,
+            paddingTop: contentSpacing.topPadding,
           },
           {
             paddingBottom:
@@ -370,7 +381,7 @@ const s = StyleSheet.create({
     paddingTop: 18,
     paddingBottom: 24,
     width: "100%",
-    maxWidth: 560,
+    maxWidth: dashboardPageMaxWidth,
     alignSelf: "center",
     gap: 25,
   },

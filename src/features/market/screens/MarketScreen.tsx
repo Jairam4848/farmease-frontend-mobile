@@ -1,17 +1,19 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import {
+  Keyboard,
   Pressable,
   Text,
   TextInput,
   useWindowDimensions,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
-  compactDashboardHorizontalPadding,
   DashboardModal,
   DashboardPage,
+  dashboardPageMaxWidth,
   FarmButton,
 } from "@/features/dashboard/components/DashboardUI";
 import { FarmIcon } from "@/features/dashboard/components/FarmIcon";
@@ -38,7 +40,12 @@ import {
 } from "../components/MarketPanels";
 import { MarketTrend } from "../components/MarketPriceTrend";
 import { allProduce, marketCategories } from "../market-content";
-import { listingGap, marketStyles as s } from "../market-styles";
+import {
+  categoryGap,
+  listingGap,
+  marketContentSpacing,
+  marketStyles as s,
+} from "../market-styles";
 
 type Panel = "create" | "filters" | "prices" | { listingId: string } | null;
 const browseCategories = [allProduce, ...marketCategories];
@@ -47,6 +54,7 @@ export function MarketScreen() {
   const { create } = useLocalSearchParams<{ create?: string }>();
   const { tasks, listings, addListing } = useDemoFarm();
   const { width, fontScale } = useWindowDimensions();
+  const { left, right } = useSafeAreaInsets();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState(allProduce);
   const [showAll, setShowAll] = useState(false);
@@ -88,7 +96,8 @@ export function MarketScreen() {
 
   const pageWidth = Math.max(
     0,
-    Math.min(width, 560) - 2 * compactDashboardHorizontalPadding,
+    Math.min(width - left - right, dashboardPageMaxWidth) -
+      2 * marketContentSpacing.horizontalPadding,
   );
   const columns =
     pageWidth >= 290 && fontScale <= 1.23
@@ -100,8 +109,8 @@ export function MarketScreen() {
     (pageWidth - (columns - 1) * listingGap) / columns,
   );
   const categoryWidth = Math.max(
-    fontScale > 1.2 ? 70 : 52,
-    Math.floor((pageWidth - 25) / 6),
+    Math.ceil(60 * Math.max(1, fontScale)),
+    Math.floor((pageWidth - 5 * categoryGap) / 6),
   );
   const stackedTrend = pageWidth < 275 || fontScale > 1.32;
 
@@ -114,6 +123,11 @@ export function MarketScreen() {
     setError(null);
     if (filter !== allProduce) setCategory(filter);
     setPanel("create");
+  }
+
+  function openFilters() {
+    Keyboard.dismiss();
+    setPanel("filters");
   }
 
   function closePanel() {
@@ -151,7 +165,11 @@ export function MarketScreen() {
   }
 
   return (
-    <DashboardPage compact animateEntrance={false}>
+    <DashboardPage
+      compact
+      animateEntrance={false}
+      contentSpacing={marketContentSpacing}
+    >
       <FarmToolbar
         title="FarmEase"
         subtitle="Produce marketplace"
@@ -170,6 +188,7 @@ export function MarketScreen() {
             autoCapitalize="none"
             autoCorrect={false}
             returnKeyType="search"
+            onSubmitEditing={Keyboard.dismiss}
             style={s.searchInput}
           />
           {query.length > 0 && (
@@ -189,7 +208,7 @@ export function MarketScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Filter listings"
-          onPress={() => setPanel("filters")}
+          onPress={openFilters}
           style={({ pressed }) => [
             s.filterButton,
             filter !== allProduce && s.filterButtonSelected,
@@ -202,7 +221,7 @@ export function MarketScreen() {
 
       {showOverview && (
         <SellerBanner
-          expanded={fontScale > 1.2 || pageWidth < 295}
+          expanded={fontScale > 1.2 || pageWidth < 280}
           onCreate={openForm}
         />
       )}
@@ -213,7 +232,7 @@ export function MarketScreen() {
             title="Shop by category"
             icon="market"
             action="View all"
-            onAction={() => setPanel("filters")}
+            onAction={openFilters}
           />
           <MarketCategoryTiles
             width={categoryWidth}
@@ -221,7 +240,7 @@ export function MarketScreen() {
             onSelect={(choice) =>
               setFilter(filter === choice ? allProduce : choice)
             }
-            onMore={() => setPanel("filters")}
+            onMore={openFilters}
           />
         </View>
       )}
@@ -277,7 +296,10 @@ export function MarketScreen() {
                 key={listing.id}
                 listing={listing}
                 width={listingWidth}
-                onPress={() => setPanel({ listingId: listing.id })}
+                onPress={() => {
+                  Keyboard.dismiss();
+                  setPanel({ listingId: listing.id });
+                }}
               />
             ))}
           </View>
