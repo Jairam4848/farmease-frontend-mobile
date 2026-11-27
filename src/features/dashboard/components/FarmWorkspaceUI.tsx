@@ -118,7 +118,7 @@ export function WorkspaceAction({
 
 export const workspaceStyles = StyleSheet.create({
   list: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 8,
     backgroundColor: c.white,
     borderWidth: 1,
     borderColor: c.line,
@@ -130,9 +130,9 @@ export const workspaceStyles = StyleSheet.create({
 const s = StyleSheet.create({
   toolbar: {
     flexDirection: "row",
-    gap: 8,
+    gap: 6,
     alignItems: "center",
-    minHeight: 48,
+    minHeight: 44,
   },
   brand: {
     width: 40,
@@ -145,7 +145,7 @@ const s = StyleSheet.create({
   title: {
     flex: 1,
     fontSize: 24,
-    fontWeight: "800",
+    fontWeight: "700",
     color: c.forest,
     letterSpacing: -0.65,
   },
@@ -176,14 +176,14 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 12,
-    minHeight: 32,
+    gap: 8,
+    minHeight: 28,
   },
   heading: {
     flex: 1,
     color: c.ink,
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: -0.3,
   },
   headingAction: {
@@ -197,14 +197,14 @@ const s = StyleSheet.create({
     flexShrink: 1,
     color: c.forest,
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   actionRow: {
     flexDirection: "row",
     alignItems: "center",
-    minHeight: 60,
-    gap: 10,
-    paddingVertical: 8,
+    minHeight: 50,
+    gap: 8,
+    paddingVertical: 5,
   },
   divider: { borderTopWidth: 1, borderColor: c.line },
   actionIcon: {
@@ -215,6 +215,6 @@ const s = StyleSheet.create({
     justifyContent: "center",
   },
   actionCopy: { flex: 1, gap: 2 },
-  actionTitle: { fontSize: 14, fontWeight: "700", color: c.ink },
+  actionTitle: { fontSize: 14, fontWeight: "600", color: c.ink },
   actionDetail: { fontSize: 12, color: c.forest },
 });

@@ -28,7 +28,7 @@ import {
 import { farmColors as c, farmSerif } from "../theme";
 import { FarmIcon } from "./FarmIcon";
 
-export const compactDashboardHorizontalPadding = 16;
+export const compactDashboardHorizontalPadding = 10;
 
 export function DashboardPage({
   children,
@@ -46,7 +46,7 @@ export function DashboardPage({
   animateEntrance?: boolean;
 }) {
   const insets = useSafeAreaInsets();
-  const gap = compact ? 18 : 24;
+  const gap = compact ? 11 : 24;
   return (
     <SafeAreaView style={s.screen} edges={["top", "left", "right"]}>
       <StatusBar style="dark" />
@@ -55,11 +55,11 @@ export function DashboardPage({
           s.page,
           compact && {
             paddingHorizontal: compactDashboardHorizontalPadding,
-            paddingTop: 16,
+            paddingTop: 9,
           },
           {
             paddingBottom:
-              58 + 6 + Math.max(insets.bottom, 8) + (compact ? 16 : 24),
+              58 + 6 + Math.max(insets.bottom, 8) + (compact ? 10 : 24),
           },
         ]}
         showsVerticalScrollIndicator={false}
