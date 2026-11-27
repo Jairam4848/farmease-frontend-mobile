@@ -1,1 +1,1 @@
-export { ServicesScreen as default } from "@/features/dashboard/screens/ServicesScreen";
+﻿export { ServicesScreen as default } from "@/features/services/screens/ServicesScreen";
