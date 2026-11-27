@@ -68,6 +68,13 @@ const initialTasks: FarmTask[] = [
 ];
 const initialListings: Listing[] = [
   {
+    id: "sample-red-onion",
+    name: "Red Onion",
+    quantity: 4,
+    price: 2000,
+    category: "Vegetables",
+  },
+  {
     id: "sample-maize",
     name: "Maize",
     quantity: 12,

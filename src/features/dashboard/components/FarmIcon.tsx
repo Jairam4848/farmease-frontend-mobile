@@ -33,6 +33,8 @@ const paths = {
   megaphone: '<path d="M3 10v4l4 1 13 4V5L7 9l-4 1Zm4-1v6l2 5h3l-2-4m12-6v4"/>',
   forward: '<path d="M4 12h15m-5-5 5 5-5 5"/>',
   chevron: '<path d="m9 5 7 7-7 7"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
+  filters: '<path d="M3 6h7m4 0h7M3 12h12m4 0h2M3 18h4m4 0h10"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="9" cy="18" r="2"/>',
 } as const;
 
 export type FarmIconName = keyof typeof paths;

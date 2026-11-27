@@ -10,18 +10,29 @@ const avatar = require("../../../../assets/images/home/farmer.jpg");
 export function FarmToolbar({
   title,
   pendingCount,
+  subtitle,
 }: {
   title: string;
   pendingCount: number;
+  subtitle?: string;
 }) {
   return (
     <View style={s.toolbar}>
       <View style={s.brand}>
         <FarmIcon name="sprout" size={23} color={c.forest} />
       </View>
-      <Text accessibilityRole="header" style={s.title}>
-        {title}
-      </Text>
+      {subtitle ? (
+        <View style={s.toolbarCopy}>
+          <Text accessibilityRole="header" style={s.title}>
+            {title}
+          </Text>
+          <Text style={s.subtitle}>{subtitle}</Text>
+        </View>
+      ) : (
+        <Text accessibilityRole="header" style={s.title}>
+          {title}
+        </Text>
+      )}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Farm reminders, ${pendingCount} pending`}
@@ -149,6 +160,8 @@ const s = StyleSheet.create({
     color: c.forest,
     letterSpacing: -0.65,
   },
+  toolbarCopy: { flex: 1 },
+  subtitle: { color: c.ink, fontSize: 11, fontWeight: "500" },
   toolbarButton: {
     width: 44,
     minHeight: 44,
