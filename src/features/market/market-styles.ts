@@ -3,16 +3,35 @@ import { StyleSheet } from "react-native";
 import { farmColors as c } from "@/features/dashboard/theme";
 
 export const marketContentSpacing = {
-  horizontalPadding: 14,
-  topPadding: 12,
-  sectionGap: 15,
+  horizontalPadding: 18,
+  topPadding: 16,
+  sectionGap: 22,
 };
 
-export const listingGap = 8;
-export const categoryGap = 7;
+export const listingGap = 12;
+export const categoryGap = 9;
 
 export const marketStyles = StyleSheet.create({
-  section: { gap: 6 },
+  section: { gap: 9 },
+  shortlist: {
+    minHeight: 54,
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 9,
+    paddingHorizontal: 13,
+    paddingVertical: 9,
+    backgroundColor: c.peach,
+    borderRadius: 14,
+  },
+  shortlistLabel: {
+    flex: 1,
+    minWidth: 90,
+    color: c.ink,
+    fontWeight: "700",
+    fontSize: 15,
+  },
+  shortlistCount: { color: c.ink, fontSize: 13, fontVariant: ["tabular-nums"] },
   searchRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   search: {
     flex: 1,
@@ -31,7 +50,7 @@ export const marketStyles = StyleSheet.create({
     minHeight: 48,
     paddingVertical: 5,
     color: c.ink,
-    fontSize: 14,
+    fontSize: 16,
   },
   clearSearch: {
     minHeight: 44,
@@ -53,29 +72,29 @@ export const marketStyles = StyleSheet.create({
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
   chip: {
     minHeight: 44,
-    borderRadius: 13,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    borderRadius: 12,
+    paddingHorizontal: 13,
+    paddingVertical: 8,
     backgroundColor: c.sage,
     justifyContent: "center",
   },
   chipSelected: { backgroundColor: c.forest },
-  chipLabel: { color: c.ink, fontSize: 12, fontWeight: "600" },
+  chipLabel: { color: c.ink, fontSize: 14, fontWeight: "600" },
   chipLabelSelected: { color: c.white },
   listingGrid: { flexDirection: "row", flexWrap: "wrap", gap: listingGap },
-  listingName: { flexShrink: 1, color: c.ink, fontSize: 14, fontWeight: "700" },
-  meta: { fontSize: 11, color: c.ink },
+  listingName: { flexShrink: 1, color: c.ink, fontSize: 16, fontWeight: "700" },
+  meta: { fontSize: 14, lineHeight: 20, color: c.ink },
   notice: {
-    padding: 7,
+    padding: 11,
     borderRadius: 10,
     backgroundColor: c.sage,
     color: c.forest,
-    fontSize: 12,
+    fontSize: 14,
   },
   empty: {
     flexDirection: "row",
     gap: 8,
-    padding: 9,
+    padding: 15,
     borderRadius: 15,
     borderWidth: 1,
     borderColor: c.line,
@@ -87,7 +106,7 @@ export const marketStyles = StyleSheet.create({
     justifyContent: "center",
     alignSelf: "flex-start",
   },
-  emptyActionLabel: { color: c.forest, fontSize: 13, fontWeight: "700" },
+  emptyActionLabel: { color: c.forest, fontSize: 14, fontWeight: "700" },
   sampleRow: {
     minHeight: 53,
     flexDirection: "row",
@@ -96,8 +115,8 @@ export const marketStyles = StyleSheet.create({
     paddingVertical: 7,
   },
   samplePhoto: {
-    width: 42,
-    height: 37,
+    width: 49,
+    height: 45,
     borderRadius: 8,
     backgroundColor: c.sage,
   },
@@ -121,7 +140,13 @@ export const marketStyles = StyleSheet.create({
     gap: 5,
     paddingVertical: 6,
   },
-  detailValue: { color: c.forest, fontSize: 14, fontWeight: "700" },
-  fieldLabel: { color: c.ink, fontSize: 12, fontWeight: "600" },
-  error: { color: c.error, fontSize: 12, lineHeight: 19 },
+  detailValue: { color: c.forest, fontSize: 15, fontWeight: "700" },
+  detailPhoto: {
+    width: "100%",
+    height: 160,
+    borderRadius: 16,
+    backgroundColor: c.sage,
+  },
+  fieldLabel: { color: c.ink, fontSize: 14, fontWeight: "700" },
+  error: { color: c.error, fontSize: 14, lineHeight: 20 },
 });

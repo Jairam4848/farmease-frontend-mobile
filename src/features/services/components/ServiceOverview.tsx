@@ -1,121 +1,112 @@
 ﻿import { Image } from "expo-image";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { FarmIcon } from "@/features/dashboard/components/FarmIcon";
-import { workspaceStyles } from "@/features/dashboard/components/FarmWorkspaceUI";
-import { farmColors as c } from "@/features/dashboard/theme";
+import { FarmPressable } from "@/features/dashboard/components/FarmMotion";
+import { farmColors as c, farmSerif } from "@/features/dashboard/theme";
 
-import {
-  featuredServices,
-  tractorPhoto,
-  type ServiceId,
-} from "../service-content";
+import { services, tractorPhoto, type ServiceId } from "../service-content";
 import { serviceStyles } from "../service-styles";
 
-const fieldFade = {
-  uri: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><defs><linearGradient id="fade"><stop stop-color="${c.white}" stop-opacity=".99"/><stop offset=".72" stop-color="${c.white}" stop-opacity=".94"/><stop offset="1" stop-color="${c.white}" stop-opacity="0"/></linearGradient></defs><rect width="200" height="100" fill="url(#fade)"/></svg>`,
-  )}`,
-};
-
-export function ServiceContext() {
-  return (
-    <View style={s.context}>
-      <View style={s.contextChip}>
-        <FarmIcon name="pin" size={16} color={c.clay} />
-        <Text style={s.contextText}>Warangal, Telangana</Text>
-      </View>
-      <View style={s.contextChip}>
-        <FarmIcon name="forecast" size={17} color={c.forest} />
-        <Text style={s.contextText}>28°C · Sample forecast</Text>
-      </View>
-    </View>
-  );
-}
-
 export function ServiceHero({
-  stacked,
+  onPlan,
   onExplore,
 }: {
-  stacked: boolean;
+  onPlan: () => void;
   onExplore: () => void;
 }) {
   return (
     <View style={s.hero}>
-      <Image
-        source={tractorPhoto}
-        style={stacked ? s.stackedPhoto : StyleSheet.absoluteFill}
-        contentFit="cover"
-        contentPosition="right"
-        accessible={false}
-      />
-      {!stacked && (
+      <View style={s.heroLandscape}>
         <Image
-          source={fieldFade}
-          style={s.heroFade}
-          contentFit="fill"
+          source={tractorPhoto}
+          contentFit="cover"
+          contentPosition="right"
+          style={StyleSheet.absoluteFill}
           accessible={false}
         />
-      )}
-      <View style={[s.heroCopy, stacked && s.stackedCopy]}>
+        <View style={s.location}>
+          <FarmIcon name="pin" size={15} color={c.forest} />
+          <Text style={s.locationText}>Warangal, Telangana</Text>
+        </View>
+      </View>
+      <View style={s.heroCopy}>
         <Text accessibilityRole="header" style={s.heroTitle}>
-          Get help on the farm
+          Help for the next job
         </Text>
         <Text style={s.heroDetail}>
-          Plan labour, equipment and storage for your next job.
+          Organize people, equipment and transport around your farm's schedule.
         </Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={onExplore}
-          style={({ pressed }) => [
-            s.heroAction,
-            pressed && workspaceStyles.pressed,
-          ]}
-        >
-          <Text style={s.heroActionText}>Explore services</Text>
-          <FarmIcon name="forward" color={c.white} size={15} />
-        </Pressable>
+        <View style={s.heroActions}>
+          <FarmPressable
+            accessibilityRole="button"
+            onPress={onPlan}
+            style={s.heroAction}
+          >
+            <FarmIcon name="briefcase" color={c.lime} size={18} />
+            <Text style={s.heroActionText}>Plan a job</Text>
+          </FarmPressable>
+          <FarmPressable
+            accessibilityRole="button"
+            onPress={onExplore}
+            style={s.textAction}
+          >
+            <Text style={s.textActionLabel}>All services</Text>
+            <FarmIcon name="forward" color={c.clay} size={16} />
+          </FarmPressable>
+        </View>
       </View>
     </View>
   );
 }
 
 export function ServiceGrid({
+  ids,
   tileWidth,
   onSelect,
 }: {
+  ids: readonly ServiceId[];
   tileWidth: number;
   onSelect: (service: ServiceId) => void;
 }) {
   return (
     <View style={serviceStyles.grid}>
-      {featuredServices.map((service) => (
-        <Pressable
-          key={service.id}
-          accessibilityRole="button"
-          accessibilityLabel={service.label}
-          onPress={() => onSelect(service.id)}
-          style={({ pressed }) => [
-            s.tile,
-            { width: tileWidth, backgroundColor: service.tone },
-            pressed && workspaceStyles.pressed,
-          ]}
-        >
-          {service.image ? (
-            <Image
-              source={service.image}
-              style={s.tileImage}
-              contentFit="contain"
-              accessible={false}
-            />
-          ) : (
-            <View style={s.tileIcon}>
-              <FarmIcon name={service.icon} size={26} color={c.forest} />
+      {services
+        .filter((service) => ids.includes(service.id))
+        .map((service) => (
+          <FarmPressable
+            key={service.id}
+            accessibilityRole="button"
+            accessibilityLabel={service.label}
+            accessibilityHint="Opens the service enquiry"
+            onPress={() => onSelect(service.id)}
+            style={[s.tile, { width: tileWidth }]}
+          >
+            <View
+              style={[
+                s.tileArtwork,
+                service.image
+                  ? s.tilePhotoBacking
+                  : { backgroundColor: service.tone },
+              ]}
+            >
+              {service.image ? (
+                <Image
+                  source={service.image}
+                  contentFit="contain"
+                  accessible={false}
+                  style={s.tileImage}
+                />
+              ) : (
+                <FarmIcon name={service.icon} size={31} color={c.forest} />
+              )}
             </View>
-          )}
-          <Text style={s.tileLabel}>{service.label}</Text>
-        </Pressable>
-      ))}
+            <View style={s.tileCopy}>
+              <Text style={s.tileLabel}>{service.label}</Text>
+              <FarmIcon name="forward" size={16} color={c.clay} />
+            </View>
+          </FarmPressable>
+        ))}
     </View>
   );
 }
@@ -128,235 +119,143 @@ export function EnquiryOverview({
   onView: () => void;
 }) {
   return (
-    <Pressable
+    <FarmPressable
       accessibilityRole="button"
       accessibilityLabel={`View saved enquiries, ${count} saved`}
       onPress={onView}
-      style={({ pressed }) => [s.overview, pressed && workspaceStyles.pressed]}
+      style={s.overview}
     >
       <View style={s.enquiryIcon}>
-        <FarmIcon name="briefcase" color={c.clay} size={21} />
+        <FarmIcon name="briefcase" color={c.clay} size={24} />
       </View>
-      <View style={s.flexCopy}>
-        <Text style={s.cardTitle}>Saved enquiries</Text>
+      <View style={s.overviewCopy}>
+        <Text style={s.cardTitle}>Your enquiry log</Text>
         <Text style={s.cardText}>
           {count === 1
-            ? "1 enquiry saved in this demo"
-            : `${count} enquiries saved in this demo`}
+            ? "1 saved demo enquiry"
+            : `${count} saved demo enquiries`}
         </Text>
       </View>
-      <FarmIcon name="chevron" color={c.clay} size={17} />
-    </Pressable>
-  );
-}
-
-export function TractorFeature({
-  stacked,
-  onView,
-}: {
-  stacked: boolean;
-  onView: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="View tractor rental service"
-      onPress={onView}
-      style={({ pressed }) => [
-        s.tractorCard,
-        stacked && s.stackedTractorCard,
-        pressed && workspaceStyles.pressed,
-      ]}
-    >
-      <Image
-        source={tractorPhoto}
-        style={stacked ? s.stackedTractorPhoto : s.tractorThumbnail}
-        contentFit="cover"
-        contentPosition="right"
-        accessible={false}
-      />
-      <View style={s.flexCopy}>
-        <Text style={s.cardTitle}>Tractor rental</Text>
-        <Text style={s.cardText}>
-          Plan tilling, ploughing or land preparation.
-        </Text>
-        <Text style={s.cardAction}>View service</Text>
-      </View>
-      {!stacked && <FarmIcon name="chevron" color={c.forest} size={17} />}
-    </Pressable>
-  );
-}
-
-export function ExpertSupportCard({ onView }: { onView: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Get expert support"
-      onPress={onView}
-      style={({ pressed }) => [
-        s.expertCard,
-        pressed && workspaceStyles.pressed,
-      ]}
-    >
-      <View style={s.expertIcon}>
-        <FarmIcon name="sprout" size={23} color={c.forest} />
-      </View>
-      <View style={s.flexCopy}>
-        <Text style={s.cardTitle}>Expert support</Text>
-        <Text style={s.cardText}>Prepare your crop or field questions.</Text>
-      </View>
-      <FarmIcon name="forward" size={17} color={c.forest} />
-    </Pressable>
+      <FarmIcon name="forward" color={c.clay} size={19} />
+    </FarmPressable>
   );
 }
 
 const s = StyleSheet.create({
-  context: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    flexWrap: "wrap",
-    gap: 6,
+  hero: {
+    overflow: "hidden",
+    borderRadius: 21,
+    borderBottomLeftRadius: 42,
+    backgroundColor: "#EEE1CA",
   },
-  contextChip: {
-    minHeight: 35,
+  heroLandscape: {
+    height: 156,
+    position: "relative",
+    justifyContent: "flex-end",
+    alignItems: "flex-start",
+    padding: 13,
+    backgroundColor: c.ink,
+  },
+  location: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    backgroundColor: c.white,
-    borderColor: c.line,
-    borderWidth: 1,
-    borderRadius: 14,
-    maxWidth: "100%",
-  },
-  contextText: { color: c.ink, fontSize: 11, fontWeight: "600", flexShrink: 1 },
-  hero: {
-    position: "relative",
-    minHeight: 155,
-    overflow: "hidden",
-    borderRadius: 17,
-    backgroundColor: c.white,
-  },
-  heroFade: { position: "absolute", left: 0, top: 0, bottom: 0, width: "78%" },
-  heroCopy: {
-    width: "61%",
-    padding: 13,
-    alignItems: "flex-start",
-    justifyContent: "center",
-    gap: 4,
-    flexGrow: 1,
-  },
-  stackedPhoto: { width: "100%", height: 114 },
-  stackedCopy: { width: "100%" },
-  heroTitle: {
-    color: c.forest,
-    fontSize: 23,
-    fontWeight: "700",
-    letterSpacing: -0.5,
-  },
-  heroDetail: { color: c.ink, fontSize: 12, lineHeight: 17 },
-  heroAction: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    minHeight: 44,
+    paddingVertical: 7,
     paddingHorizontal: 10,
-    paddingVertical: 5,
-    marginTop: 3,
-    borderRadius: 12,
-    backgroundColor: c.clay,
+    maxWidth: "100%",
+    borderRadius: 10,
+    backgroundColor: c.white,
   },
-  heroActionText: {
-    color: c.white,
+  locationText: {
+    color: c.ink,
     fontSize: 12,
     fontWeight: "700",
     flexShrink: 1,
   },
-  tile: {
-    minHeight: 79,
-    justifyContent: "flex-start",
+  heroCopy: { padding: 19, paddingBottom: 23, gap: 8 },
+  heroTitle: {
+    color: c.ink,
+    fontFamily: farmSerif,
+    fontSize: 36,
+    letterSpacing: -1,
+  },
+  heroDetail: { color: c.ink, fontSize: 15, lineHeight: 22 },
+  heroActions: {
+    flexDirection: "row",
     alignItems: "center",
-    padding: 4,
-    paddingBottom: 7,
-    gap: 4,
+    flexWrap: "wrap",
+    marginTop: 5,
+    columnGap: 15,
+    rowGap: 4,
+  },
+  heroAction: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    minHeight: 46,
+    paddingHorizontal: 13,
+    paddingVertical: 8,
+    borderRadius: 12,
+    backgroundColor: c.forest,
+    maxWidth: "100%",
+  },
+  heroActionText: {
+    color: c.white,
+    fontSize: 14,
+    fontWeight: "700",
+    flexShrink: 1,
+  },
+  textAction: {
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    maxWidth: "100%",
+  },
+  textActionLabel: {
+    color: c.clay,
+    fontSize: 14,
+    fontWeight: "700",
+    flexShrink: 1,
+  },
+  tile: {
+    overflow: "hidden",
+    backgroundColor: c.white,
     borderColor: c.line,
     borderWidth: 1,
-    borderRadius: 13,
+    borderRadius: 16,
   },
-  tileImage: { height: 46, width: "100%", borderRadius: 8 },
-  tileIcon: { height: 46, justifyContent: "center", alignItems: "center" },
-  tileLabel: {
-    color: c.ink,
-    fontSize: 11,
-    fontWeight: "600",
-    textAlign: "center",
+  tileArtwork: { height: 92, alignItems: "center", justifyContent: "center" },
+  tilePhotoBacking: { backgroundColor: "#FAF3E8" },
+  tileImage: { width: "100%", height: "100%" },
+  tileCopy: {
+    minHeight: 49,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
   },
+  tileLabel: { color: c.ink, fontSize: 15, fontWeight: "700", flexShrink: 1 },
   overview: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 9,
-    minHeight: 65,
-    padding: 10,
+    gap: 13,
+    minHeight: 67,
+    padding: 13,
     borderRadius: 15,
     backgroundColor: c.peach,
   },
   enquiryIcon: {
-    width: 37,
-    height: 37,
-    borderRadius: 11,
+    width: 43,
+    height: 43,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: c.white,
   },
-  flexCopy: { flex: 1, gap: 3 },
-  cardTitle: { color: c.forest, fontSize: 14, fontWeight: "700" },
-  cardText: { color: c.ink, fontSize: 11, lineHeight: 16 },
-  cardAction: {
-    color: c.forest,
-    fontSize: 12,
-    fontWeight: "700",
-    marginTop: 2,
-  },
-  tractorCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 9,
-    minHeight: 78,
-    padding: 7,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: c.line,
-    backgroundColor: c.white,
-  },
-  stackedTractorCard: { flexDirection: "column", alignItems: "stretch" },
-  tractorThumbnail: {
-    width: 84,
-    height: 64,
-    borderRadius: 9,
-    backgroundColor: c.sage,
-  },
-  stackedTractorPhoto: {
-    width: "100%",
-    height: 108,
-    borderRadius: 9,
-    backgroundColor: c.sage,
-  },
-  expertCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    minHeight: 64,
-    padding: 10,
-    gap: 9,
-    borderRadius: 15,
-    backgroundColor: c.sage,
-  },
-  expertIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: c.lime,
-  },
+  overviewCopy: { flex: 1, gap: 4 },
+  cardTitle: { color: c.ink, fontSize: 16, fontWeight: "700" },
+  cardText: { color: c.ink, fontSize: 14, lineHeight: 20 },
 });

@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
-import { workspaceStyles } from "@/features/dashboard/components/FarmWorkspaceUI";
+import { FarmPressable } from "@/features/dashboard/components/FarmMotion";
 import { farmColors as c } from "@/features/dashboard/theme";
 
 import { marketAmount, tomatoTrend } from "../market-content";
@@ -27,7 +27,7 @@ export function MarketTrend({
           style={s.trendPhoto}
         />
         <View style={s.trendCopy}>
-          <Text style={s.listingName}>Tomato</Text>
+          <Text style={s.listingName}>Tomato · Sample</Text>
           <Text style={s.listingPrice}>
             {marketAmount.format(latestPrice)} / kg
           </Text>
@@ -47,15 +47,15 @@ export function MarketTrend({
   );
 
   return onPress ? (
-    <Pressable
+    <FarmPressable
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint="Opens sample market prices"
       onPress={onPress}
-      style={({ pressed }) => [cardStyle, pressed && workspaceStyles.pressed]}
+      style={cardStyle}
     >
       {trendContents}
-    </Pressable>
+    </FarmPressable>
   ) : (
     <View accessible accessibilityLabel={label} style={cardStyle}>
       {trendContents}
@@ -64,40 +64,46 @@ export function MarketTrend({
 }
 
 const s = StyleSheet.create({
-  listingName: { color: c.ink, fontSize: 13, fontWeight: "600" },
+  listingName: { color: c.ink, fontSize: 14, fontWeight: "600" },
   listingPrice: {
     color: c.forest,
-    fontSize: 13,
+    fontSize: 22,
     fontWeight: "700",
     fontVariant: ["tabular-nums"],
   },
   trend: {
-    minHeight: 82,
+    minHeight: 104,
     flexDirection: "row",
     alignItems: "center",
-    gap: 9,
-    padding: 9,
-    borderRadius: 15,
+    gap: 13,
+    padding: 14,
+    borderRadius: 17,
     borderWidth: 1,
     borderColor: c.line,
     backgroundColor: c.white,
   },
   trendStacked: { flexDirection: "column", alignItems: "stretch" },
-  trendProduct: { flexDirection: "row", alignItems: "center", gap: 6 },
+  trendProduct: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+    flexShrink: 1,
+  },
   trendPhoto: {
-    height: 45,
-    width: 47,
-    borderRadius: 9,
+    height: 58,
+    width: 56,
+    borderRadius: 11,
     backgroundColor: c.sage,
   },
-  trendCopy: { gap: 2 },
+  trendCopy: { gap: 3, flexShrink: 1 },
   trendChange: {
     alignSelf: "flex-start",
     borderRadius: 5,
-    paddingHorizontal: 4,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
     color: c.forest,
     backgroundColor: c.sage,
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: "700",
   },
   chart: {
@@ -113,11 +119,11 @@ const s = StyleSheet.create({
     paddingLeft: 0,
     paddingTop: 7,
   },
-  chartImage: { width: "100%", height: 43 },
+  chartImage: { width: "100%", height: 46 },
   chartLabel: {
     color: c.ink,
     textAlign: "right",
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: "500",
   },
 });

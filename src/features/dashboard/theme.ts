@@ -1,16 +1,16 @@
 import { Platform } from "react-native";
 
 export const farmColors = {
-  paper: "#F5F3E9",
-  white: "#FFFDF6",
-  forest: "#153C2E",
-  ink: "#20382A",
-  muted: "#71806B",
-  line: "#DFE3D3",
-  lime: "#D8ED91",
-  sage: "#E8EDDC",
-  clay: "#AF5436",
-  peach: "#F3DFCD",
+  paper: "#F7F5EB",
+  white: "#FFFCF4",
+  forest: "#203C2D",
+  ink: "#253326",
+  muted: "#586655",
+  line: "#DEDFCD",
+  lime: "#DDEBA2",
+  sage: "#E7EBD8",
+  clay: "#9B482D",
+  peach: "#F1DBCA",
   gold: "#E7B455",
   error: "#A23230",
 };

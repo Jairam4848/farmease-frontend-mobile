@@ -93,8 +93,11 @@ const initialListings: Listing[] = [
 type DemoState = {
   tasks: FarmTask[];
   toggleTask: (id: string) => void;
+  addTask: (task: Omit<FarmTask, "id" | "done">) => void;
   listings: Listing[];
   addListing: (listing: Omit<Listing, "id">) => void;
+  savedListingIds: string[];
+  toggleSavedListing: (id: string) => void;
   enquiries: Enquiry[];
   addEnquiry: (enquiry: Omit<Enquiry, "id">) => void;
 };
@@ -104,18 +107,31 @@ const DemoContext = createContext<DemoState | null>(null);
 export function DemoFarmProvider({ children }: { children: ReactNode }) {
   const [tasks, setTasks] = useState(initialTasks);
   const [listings, setListings] = useState(initialListings);
+  const [savedListingIds, setSavedListingIds] = useState<string[]>([]);
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   return (
     <DemoContext
       value={{
         tasks,
         listings,
+        savedListingIds,
         enquiries,
         toggleTask: (id) =>
           setTasks((current) =>
             current.map((task) =>
               task.id === id ? { ...task, done: !task.done } : task,
             ),
+          ),
+        addTask: (task) =>
+          setTasks((current) => [
+            { ...task, id: `task-${Date.now()}-${current.length}`, done: false },
+            ...current,
+          ]),
+        toggleSavedListing: (id) =>
+          setSavedListingIds((current) =>
+            current.includes(id)
+              ? current.filter((savedId) => savedId !== id)
+              : [...current, id],
           ),
         addListing: (listing) =>
           setListings((current) => [

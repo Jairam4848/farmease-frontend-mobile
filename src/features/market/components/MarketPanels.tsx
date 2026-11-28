@@ -1,17 +1,22 @@
 import { Image } from "expo-image";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import {
   DemoNote,
   FarmButton,
   FarmInput,
 } from "@/features/dashboard/components/DashboardUI";
-import { workspaceStyles } from "@/features/dashboard/components/FarmWorkspaceUI";
+import { FarmPressable } from "@/features/dashboard/components/FarmMotion";
+import {
+  WorkspaceAction,
+  workspaceStyles,
+} from "@/features/dashboard/components/FarmWorkspaceUI";
 import { type Listing } from "@/features/dashboard/demo-store";
 import { marketPrices } from "@/features/dashboard/home-content";
 import { formatRupees } from "@/features/dashboard/theme";
 
 import {
+  listingPhoto,
   marketAmount,
   marketCategories,
   marketQuantity,
@@ -33,21 +38,17 @@ export function CategoryChips({
       {categories.map((category) => {
         const active = category === selected;
         return (
-          <Pressable
+          <FarmPressable
             key={category}
             accessibilityRole="button"
             aria-pressed={active}
             onPress={() => onSelect(category)}
-            style={({ pressed }) => [
-              s.chip,
-              active && s.chipSelected,
-              pressed && workspaceStyles.pressed,
-            ]}
+            style={[s.chip, active && s.chipSelected]}
           >
             <Text style={[s.chipLabel, active && s.chipLabelSelected]}>
               {category}
             </Text>
-          </Pressable>
+          </FarmPressable>
         );
       })}
     </View>
@@ -119,6 +120,7 @@ export function MarketListingForm({
       </View>
       <FarmInput
         label="Available quantity (tonnes)"
+        maxLength={12}
         keyboardType="decimal-pad"
         placeholder="e.g. 12"
         value={quantity}
@@ -129,6 +131,7 @@ export function MarketListingForm({
       />
       <FarmInput
         label="Asking price (₹ per quintal)"
+        maxLength={12}
         keyboardType="decimal-pad"
         placeholder="e.g. 2240"
         value={price}
@@ -166,9 +169,65 @@ export function MarketPricesPanel({ stackedTrend }: { stackedTrend: boolean }) {
   );
 }
 
-export function MarketListingDetails({ listing }: { listing: Listing }) {
+export function MarketShortlist({
+  listings,
+  onBrowse,
+  onSelect,
+}: {
+  listings: readonly Listing[];
+  onBrowse: () => void;
+  onSelect: (id: string) => void;
+}) {
+  if (!listings.length) {
+    return (
+      <>
+        <DemoNote>
+          Open a listing and save it here to compare quantities and asking
+          prices.
+        </DemoNote>
+        <FarmButton title="Browse produce" onPress={onBrowse} />
+      </>
+    );
+  }
+
+  return (
+    <View style={workspaceStyles.list}>
+      {listings.map((listing, index) => (
+        <WorkspaceAction
+          key={listing.id}
+          icon="market"
+          title={listing.name}
+          detail={`${marketAmount.format(listing.price)} / quintal · ${marketQuantity.format(listing.quantity)} t`}
+          divider={index > 0}
+          onPress={() => onSelect(listing.id)}
+        />
+      ))}
+    </View>
+  );
+}
+
+export function MarketListingDetails({
+  listing,
+  saved,
+  onToggleSaved,
+  onBack,
+}: {
+  listing: Listing;
+  saved: boolean;
+  onToggleSaved: () => void;
+  onBack?: () => void;
+}) {
+  const photo = listingPhoto(listing);
   return (
     <>
+      {photo && (
+        <Image
+          source={photo}
+          contentFit="cover"
+          accessible={false}
+          style={s.detailPhoto}
+        />
+      )}
       <View style={workspaceStyles.list}>
         <View style={s.detailRow}>
           <Text style={s.meta}>Category</Text>
@@ -192,8 +251,19 @@ export function MarketListingDetails({ listing }: { listing: Listing }) {
             {marketAmount.format(listing.price)}
           </Text>
         </View>
+        <View style={[s.detailRow, s.divider]}>
+          <Text style={s.meta}>Estimated price for full lot</Text>
+          <Text style={s.detailValue}>
+            {marketAmount.format(listing.quantity * 10 * listing.price)}
+          </Text>
+        </View>
       </View>
       <DemoNote>This listing is available in the FarmEase demo.</DemoNote>
+      <FarmButton
+        title={saved ? "Remove from shortlist" : "Save to shortlist"}
+        onPress={onToggleSaved}
+      />
+      {onBack && <FarmButton title="Back to shortlist" onPress={onBack} />}
     </>
   );
 }

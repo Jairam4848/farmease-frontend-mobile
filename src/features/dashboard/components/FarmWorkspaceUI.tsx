@@ -1,9 +1,10 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
-import { farmColors as c } from "../theme";
+import { farmColors as c, farmSerif } from "../theme";
 import { FarmIcon, type FarmIconName } from "./FarmIcon";
+import { FarmPressable } from "./FarmMotion";
 
 const avatar = require("../../../../assets/images/home/farmer.jpg");
 
@@ -33,7 +34,7 @@ export function FarmToolbar({
           {title}
         </Text>
       )}
-      <Pressable
+      <FarmPressable
         accessibilityRole="button"
         accessibilityLabel={`Farm reminders, ${pendingCount} pending`}
         onPress={() => router.navigate("/(tabs)/notifications")}
@@ -43,8 +44,8 @@ export function FarmToolbar({
         {pendingCount > 0 && (
           <View accessible={false} style={s.notificationDot} />
         )}
-      </Pressable>
-      <Pressable
+      </FarmPressable>
+      <FarmPressable
         accessibilityRole="button"
         accessibilityLabel="Open profile"
         onPress={() => router.navigate("/(tabs)/profile")}
@@ -56,7 +57,7 @@ export function FarmToolbar({
           accessible={false}
           style={s.avatar}
         />
-      </Pressable>
+      </FarmPressable>
     </View>
   );
 }
@@ -76,14 +77,14 @@ export function WorkspaceHeading({
         {title}
       </Text>
       {action && onAction && (
-        <Pressable
+        <FarmPressable
           accessibilityRole="button"
           onPress={onAction}
           style={({ pressed }) => [s.headingAction, pressed && s.pressed]}
         >
           <Text style={s.headingActionLabel}>{action}</Text>
           <FarmIcon name="forward" size={16} color={c.forest} />
-        </Pressable>
+        </FarmPressable>
       )}
     </View>
   );
@@ -105,7 +106,7 @@ export function WorkspaceAction({
   onPress: () => void;
 }) {
   return (
-    <Pressable
+    <FarmPressable
       accessibilityRole="button"
       accessibilityLabel={detail ? `${title}, ${detail}` : title}
       onPress={onPress}
@@ -123,13 +124,13 @@ export function WorkspaceAction({
         {detail && <Text style={s.actionDetail}>{detail}</Text>}
       </View>
       <FarmIcon name="chevron" size={16} color={c.forest} />
-    </Pressable>
+    </FarmPressable>
   );
 }
 
 export const workspaceStyles = StyleSheet.create({
   list: {
-    paddingHorizontal: 8,
+    paddingHorizontal: 14,
     backgroundColor: c.white,
     borderWidth: 1,
     borderColor: c.line,
@@ -141,7 +142,7 @@ export const workspaceStyles = StyleSheet.create({
 const s = StyleSheet.create({
   toolbar: {
     flexDirection: "row",
-    gap: 6,
+    gap: 9,
     alignItems: "center",
     minHeight: 44,
   },
@@ -155,13 +156,13 @@ const s = StyleSheet.create({
   },
   title: {
     flex: 1,
-    fontSize: 24,
+    fontSize: 25,
     fontWeight: "700",
     color: c.forest,
     letterSpacing: -0.65,
   },
   toolbarCopy: { flex: 1 },
-  subtitle: { color: c.ink, fontSize: 11, fontWeight: "500" },
+  subtitle: { color: c.muted, fontSize: 13, fontWeight: "500" },
   toolbarButton: {
     width: 44,
     minHeight: 44,
@@ -195,8 +196,8 @@ const s = StyleSheet.create({
   heading: {
     flex: 1,
     color: c.ink,
-    fontSize: 18,
-    fontWeight: "700",
+    fontFamily: farmSerif,
+    fontSize: 24,
     letterSpacing: -0.3,
   },
   headingAction: {
@@ -215,9 +216,9 @@ const s = StyleSheet.create({
   actionRow: {
     flexDirection: "row",
     alignItems: "center",
-    minHeight: 50,
-    gap: 8,
-    paddingVertical: 5,
+    minHeight: 58,
+    gap: 11,
+    paddingVertical: 8,
   },
   divider: { borderTopWidth: 1, borderColor: c.line },
   actionIcon: {
@@ -228,6 +229,6 @@ const s = StyleSheet.create({
     justifyContent: "center",
   },
   actionCopy: { flex: 1, gap: 2 },
-  actionTitle: { fontSize: 14, fontWeight: "600", color: c.ink },
-  actionDetail: { fontSize: 12, color: c.forest },
+  actionTitle: { fontSize: 15, fontWeight: "700", color: c.ink },
+  actionDetail: { fontSize: 13, lineHeight: 18, color: c.muted },
 });

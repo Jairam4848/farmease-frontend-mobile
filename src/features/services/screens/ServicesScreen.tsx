@@ -1,6 +1,6 @@
 ﻿import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Text, useWindowDimensions, View } from "react-native";
+import { Text, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
@@ -8,6 +8,7 @@ import {
   DashboardPage,
   dashboardPageMaxWidth,
 } from "@/features/dashboard/components/DashboardUI";
+import { FarmReveal } from "@/features/dashboard/components/FarmMotion";
 import {
   FarmToolbar,
   WorkspaceHeading,
@@ -16,21 +17,24 @@ import { useDemoFarm } from "@/features/dashboard/demo-store";
 
 import {
   EnquiryOverview,
-  ExpertSupportCard,
-  ServiceContext,
   ServiceGrid,
   ServiceHero,
-  TractorFeature,
 } from "../components/ServiceOverview";
 import {
+  JobPlanner,
   SavedEnquiries,
   ServiceDirectory,
   ServiceEnquiryForm,
 } from "../components/ServicePanels";
-import { services, type ServiceId } from "../service-content";
+import {
+  serviceGroups,
+  services,
+  type FarmJobPlan,
+  type ServiceId,
+} from "../service-content";
 import { serviceSpacing, serviceStyles as s, tileGap } from "../service-styles";
 
-type Panel = "directory" | "saved" | ServiceId;
+type Panel = "directory" | "saved" | "plan" | ServiceId;
 
 export function ServicesScreen() {
   const { service } = useLocalSearchParams<{ service?: string }>();
@@ -50,20 +54,24 @@ export function ServicesScreen() {
       ? "All services"
       : activePanel === "saved"
         ? "Saved enquiries"
-        : activeService
-          ? `${activeService.label} enquiry`
-          : "Service enquiry";
+        : activePanel === "plan"
+          ? "Plan a farm job"
+          : activeService
+            ? `${activeService.label} enquiry`
+            : "Service enquiry";
   const details = activeService ? (drafts[activeService.id] ?? "") : "";
   const pageWidth = Math.max(
     0,
     Math.min(width - insets.left - insets.right, dashboardPageMaxWidth) -
       serviceSpacing.horizontalPadding * 2,
   );
-  const fourColumnTileWidth = Math.floor((pageWidth - tileGap * 3) / 4);
-  const columns = fourColumnTileWidth >= 10 + 57 * fontScale ? 4 : 2;
+  const columns =
+    pageWidth >= 465 && fontScale <= 1.15
+      ? 3
+      : pageWidth >= 265 && fontScale <= 1.4
+        ? 2
+        : 1;
   const tileWidth = Math.floor((pageWidth - tileGap * (columns - 1)) / columns);
-  const stackedHero = pageWidth < 280 || fontScale > 1.2;
-  const stackedFeature = pageWidth < 270 || fontScale > 1.35;
 
   function openPanel(nextPanel: Panel) {
     setInvalidService(null);
@@ -80,6 +88,15 @@ export function ServicesScreen() {
     if (!activeService) return;
     setDrafts((current) => ({ ...current, [activeService.id]: value }));
     setInvalidService(null);
+  }
+
+  function startPlan(plan: FarmJobPlan) {
+    setDrafts((current) =>
+      current[plan.service]?.trim()
+        ? current
+        : { ...current, [plan.service]: plan.draft },
+    );
+    openPanel(plan.service);
   }
 
   function saveEnquiry() {
@@ -105,43 +122,46 @@ export function ServicesScreen() {
     >
       <FarmToolbar
         title="Services"
-        subtitle="Plan your farm work"
+        subtitle="Equipment & farm support"
         pendingCount={tasks.filter((task) => !task.done).length}
       />
-      <ServiceContext />
-      <ServiceHero
-        stacked={stackedHero}
-        onExplore={() => openPanel("directory")}
-      />
-
-      <View style={s.section}>
-        <WorkspaceHeading
-          title="Our services"
-          action="View all"
-          onAction={() => openPanel("directory")}
+      <FarmReveal>
+        <ServiceHero
+          onPlan={() => openPanel("plan")}
+          onExplore={() => openPanel("directory")}
         />
-        <ServiceGrid tileWidth={tileWidth} onSelect={openPanel} />
-      </View>
+      </FarmReveal>
 
-      <EnquiryOverview
-        count={enquiries.length}
-        onView={() => openPanel("saved")}
-      />
-      {showSavedNotice && (
-        <Text accessibilityLiveRegion="polite" style={s.notice}>
-          Enquiry saved in your demo farm.
-        </Text>
-      )}
-
-      <View style={s.section}>
-        <WorkspaceHeading title="Featured service" />
-        <TractorFeature
-          stacked={stackedFeature}
-          onView={() => openPanel("Tractor")}
+      <FarmReveal delay={60} style={s.section} animateLayout>
+        <EnquiryOverview
+          count={enquiries.length}
+          onView={() => openPanel("saved")}
         />
-      </View>
+        {showSavedNotice && (
+          <FarmReveal>
+            <Text accessibilityLiveRegion="polite" style={s.notice}>
+              Enquiry saved to your demo log.
+            </Text>
+          </FarmReveal>
+        )}
+      </FarmReveal>
 
-      <ExpertSupportCard onView={() => openPanel("Expert support")} />
+      {serviceGroups.map((group, index) => (
+        <FarmReveal
+          key={group.title}
+          delay={120 + index * 65}
+          style={s.section}
+        >
+          <WorkspaceHeading title={group.title} />
+          <Text style={s.panelCopy}>{group.description}</Text>
+          <ServiceGrid
+            ids={group.ids}
+            tileWidth={tileWidth}
+            onSelect={openPanel}
+          />
+        </FarmReveal>
+      ))}
+
       <DashboardModal
         title={title}
         visible={activePanel !== null}
@@ -156,6 +176,7 @@ export function ServicesScreen() {
             onExplore={() => openPanel("directory")}
           />
         )}
+        {activePanel === "plan" && <JobPlanner onSelect={startPlan} />}
         {activeService && (
           <ServiceEnquiryForm
             description={activeService.detail}

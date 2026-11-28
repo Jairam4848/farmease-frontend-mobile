@@ -103,6 +103,56 @@ export const services: readonly FarmService[] = [
   },
 ];
 
-export const featuredServices = services.slice(0, 8);
+export const serviceGroups = [
+  {
+    title: "In the field",
+    description: "Find people, tools and inputs for the growing season.",
+    ids: [
+      "Labour",
+      "Tractor",
+      "Machinery",
+      "Supplies",
+      "Crop care",
+      "Expert support",
+    ],
+  },
+  {
+    title: "After the harvest",
+    description: "Prepare for collection, transport and storage.",
+    ids: ["Harvesting", "Transport", "Storage", "Warehouse"],
+  },
+] as const;
+
+export const jobPlans = [
+  {
+    title: "Prepare a field for sowing",
+    detail:
+      "Start a tractor enquiry. Have your acreage, equipment needs and preferred work dates ready.",
+    service: "Tractor",
+    icon: "tractor",
+    draft:
+      "I need help preparing a field for sowing. Please confirm which equipment is available and whether a tractor operator is included.",
+  },
+  {
+    title: "Schedule a harvest pickup",
+    detail:
+      "Start a transport enquiry. Add your pickup point, destination, load and collection window.",
+    service: "Transport",
+    icon: "truck",
+    draft:
+      "I need a vehicle to collect harvested produce. Please confirm vehicle capacity and whether loading support is available.",
+  },
+  {
+    title: "Keep produce chilled",
+    detail:
+      "Start a cold storage enquiry. Include the crop, approximate quantity and storage dates.",
+    service: "Storage",
+    icon: "snow",
+    draft:
+      "I need cold storage for harvested produce. Please confirm available capacity, temperature options and intake hours.",
+  },
+] as const;
+
+export type FarmJobPlan = (typeof jobPlans)[number];
 
 export const tractorPhoto = require("../../../assets/images/farm/tractor-field.jpg");

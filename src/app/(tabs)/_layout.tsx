@@ -1,9 +1,13 @@
 import { Tabs } from "expo-router";
+import { Easing } from "react-native";
 
+import { useFarmReducedMotion } from "@/features/dashboard/components/FarmMotion";
 import { FarmTabBar } from "@/features/dashboard/components/FarmTabBar";
 import { DemoFarmProvider } from "@/features/dashboard/demo-store";
+import { farmColors } from "@/features/dashboard/theme";
 
 export default function TabsLayout() {
+  const reduced = useFarmReducedMotion();
   return (
     <DemoFarmProvider>
       <Tabs
@@ -11,8 +15,14 @@ export default function TabsLayout() {
         tabBar={(props) => <FarmTabBar {...props} />}
         screenOptions={{
           headerShown: false,
-          animation: "fade",
-          sceneStyle: { backgroundColor: "#F5F3E9" },
+          animation: reduced ? "none" : "fade",
+          transitionSpec: reduced
+            ? undefined
+            : {
+                animation: "timing",
+                config: { duration: 440, easing: Easing.inOut(Easing.cubic) },
+              },
+          sceneStyle: { backgroundColor: farmColors.paper },
         }}
       >
         <Tabs.Screen name="index" options={{ title: "Home" }} />

@@ -1,15 +1,6 @@
 import { StatusBar } from "expo-status-bar";
+import { type ComponentProps, type ReactNode, useId, useState } from "react";
 import {
-  type ComponentProps,
-  type ReactNode,
-  useEffect,
-  useId,
-  useState,
-} from "react";
-import {
-  AccessibilityInfo,
-  Animated,
-  Easing,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -18,6 +9,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from "react-native";
 import {
@@ -27,8 +19,10 @@ import {
 
 import { farmColors as c, farmSerif } from "../theme";
 import { FarmIcon } from "./FarmIcon";
+import { FarmPressable, FarmReveal, useFarmReducedMotion } from "./FarmMotion";
+import { farmTabBarHeight } from "./FarmTabBar";
 
-export const compactDashboardHorizontalPadding = 10;
+export const compactDashboardHorizontalPadding = 18;
 export const dashboardPageMaxWidth = 560;
 
 export function DashboardPage({
@@ -53,7 +47,8 @@ export function DashboardPage({
   };
 }) {
   const insets = useSafeAreaInsets();
-  const gap = contentSpacing?.sectionGap ?? (compact ? 11 : 24);
+  const { fontScale } = useWindowDimensions();
+  const gap = contentSpacing?.sectionGap ?? (compact ? 20 : 24);
   return (
     <SafeAreaView style={s.screen} edges={["top", "left", "right"]}>
       <StatusBar style="dark" />
@@ -62,7 +57,7 @@ export function DashboardPage({
           s.page,
           compact && {
             paddingHorizontal: compactDashboardHorizontalPadding,
-            paddingTop: 9,
+            paddingTop: 12,
           },
           contentSpacing && {
             paddingHorizontal: contentSpacing.horizontalPadding,
@@ -70,7 +65,8 @@ export function DashboardPage({
           },
           {
             paddingBottom:
-              58 + 6 + Math.max(insets.bottom, 8) + (compact ? 10 : 24),
+              farmTabBarHeight + Math.max(insets.bottom, 8) + 24 +
+              Math.max(0, fontScale - 1) * 32,
           },
         ]}
         showsVerticalScrollIndicator={false}
@@ -89,67 +85,12 @@ export function DashboardPage({
           </View>
         )}
         {animateEntrance ? (
-          <DashboardEntrance gap={gap}>{children}</DashboardEntrance>
+          <FarmReveal style={{ gap }}>{children}</FarmReveal>
         ) : (
           <View style={{ gap }}>{children}</View>
         )}
       </ScrollView>
     </SafeAreaView>
-  );
-}
-
-function DashboardEntrance({
-  children,
-  gap,
-}: {
-  children: ReactNode;
-  gap: number;
-}) {
-  const [entrance] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    let mounted = true;
-    let animation: Animated.CompositeAnimation | undefined;
-    AccessibilityInfo.isReduceMotionEnabled().then(
-      (reduced) => {
-        if (!mounted) return;
-        if (reduced) entrance.setValue(1);
-        else {
-          animation = Animated.timing(entrance, {
-            toValue: 1,
-            duration: 550,
-            easing: Easing.out(Easing.cubic),
-            useNativeDriver: true,
-          });
-          animation.start();
-        }
-      },
-      () => {
-        if (mounted) entrance.setValue(1);
-      },
-    );
-    return () => {
-      mounted = false;
-      animation?.stop();
-    };
-  }, [entrance]);
-
-  return (
-    <Animated.View
-      style={{
-        gap,
-        opacity: entrance,
-        transform: [
-          {
-            translateY: entrance.interpolate({
-              inputRange: [0, 1],
-              outputRange: [14, 0],
-            }),
-          },
-        ],
-      }}
-    >
-      {children}
-    </Animated.View>
   );
 }
 
@@ -177,13 +118,13 @@ export function SectionHeading({
         {title}
       </Text>
       {action && (
-        <Pressable
+        <FarmPressable
           accessibilityRole="button"
           onPress={onPress}
           style={s.textAction}
         >
           <Text style={s.textActionLabel}>{action} ↗</Text>
-        </Pressable>
+        </FarmPressable>
       )}
     </View>
   );
@@ -199,7 +140,7 @@ export function FarmButton({
   light?: boolean;
 }) {
   return (
-    <Pressable
+    <FarmPressable
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [
@@ -210,7 +151,7 @@ export function FarmButton({
     >
       <Text style={[s.buttonLabel, light && { color: c.ink }]}>{title}</Text>
       <FarmIcon name="arrow" color={light ? c.ink : c.lime} size={19} />
-    </Pressable>
+    </FarmPressable>
   );
 }
 
@@ -233,11 +174,13 @@ export function DashboardModal({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const reduced = useFarmReducedMotion();
   return (
     <Modal
       transparent
+      aria-label={title}
       visible={visible}
-      animationType="fade"
+      animationType={reduced ? "none" : "fade"}
       onRequestClose={onClose}
     >
       <KeyboardAvoidingView
@@ -255,20 +198,24 @@ export function DashboardModal({
             <Text accessibilityRole="header" style={s.sectionTitle}>
               {title}
             </Text>
-            <Pressable
+            <FarmPressable
               accessibilityRole="button"
               accessibilityLabel="Close"
               onPress={onClose}
               style={s.closeButton}
             >
               <FarmIcon name="close" />
-            </Pressable>
+            </FarmPressable>
           </View>
           <ScrollView
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={s.modalBody}
           >
-            {children}
+            {visible && (
+              <FarmReveal key={title} style={s.modalContent}>
+                {children}
+              </FarmReveal>
+            )}
           </ScrollView>
         </SafeAreaView>
       </KeyboardAvoidingView>
@@ -321,7 +268,7 @@ export function FarmInput({
 }
 
 export const dashboardStyles = StyleSheet.create({
-  body: { color: c.muted, fontSize: 13, lineHeight: 21 },
+  body: { color: c.muted, fontSize: 15, lineHeight: 23 },
   card: {
     backgroundColor: c.white,
     borderRadius: 22,
@@ -393,7 +340,7 @@ const s = StyleSheet.create({
     flexWrap: "wrap",
     marginBottom: 14,
   },
-  eyebrow: { color: c.muted, fontSize: 8, letterSpacing: 1.3 },
+  eyebrow: { color: c.muted, fontSize: 11, letterSpacing: 1.3, fontWeight: "600" },
   pageTitle: {
     color: c.ink,
     fontSize: 37,
@@ -418,7 +365,7 @@ const s = StyleSheet.create({
     borderColor: "#D7DECB",
   },
   demoDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: "#789549" },
-  demoText: { color: c.muted, fontSize: 7, letterSpacing: 1 },
+  demoText: { color: c.muted, fontSize: 10, letterSpacing: 0.8, fontWeight: "600" },
   sectionHeading: {
     flexDirection: "row",
     alignItems: "center",
@@ -429,12 +376,12 @@ const s = StyleSheet.create({
   sectionTitle: {
     flexShrink: 1,
     color: c.ink,
-    fontSize: 19,
-    fontWeight: "600",
+    fontFamily: farmSerif,
+    fontSize: 24,
     letterSpacing: -0.5,
   },
   textAction: { minHeight: 36, justifyContent: "center" },
-  textActionLabel: { color: c.clay, fontSize: 11, fontWeight: "600" },
+  textActionLabel: { color: c.clay, fontSize: 14, fontWeight: "700" },
   button: {
     minHeight: 52,
     paddingHorizontal: 18,
@@ -449,11 +396,11 @@ const s = StyleSheet.create({
   lightButton: { backgroundColor: c.lime },
   buttonLabel: {
     color: c.paper,
-    fontSize: 14,
-    fontWeight: "600",
+    fontSize: 15,
+    fontWeight: "700",
     flexShrink: 1,
   },
-  demoNote: { color: c.muted, fontSize: 10, lineHeight: 16 },
+  demoNote: { color: c.muted, fontSize: 13, lineHeight: 20 },
   modalOverlay: {
     flex: 1,
     justifyContent: "flex-end",
@@ -482,8 +429,9 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  modalBody: { gap: 17, paddingBottom: 25 },
-  inputLabel: { color: c.ink, fontSize: 12, fontWeight: "500" },
+  modalBody: { paddingBottom: 25 },
+  modalContent: { gap: 17 },
+  inputLabel: { color: c.ink, fontSize: 14, fontWeight: "600" },
   inputRow: {
     borderWidth: 1,
     borderColor: c.line,

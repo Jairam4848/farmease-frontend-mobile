@@ -7,6 +7,8 @@ import {
 } from "react-native";
 import { Link } from "expo-router";
 
+import { FarmPressable, FarmReveal } from "@/features/dashboard/components/FarmMotion";
+
 import { authColors as c } from "./auth-theme";
 
 export function AuthSubmit({
@@ -19,7 +21,7 @@ export function AuthSubmit({
   onPress: () => void;
 }) {
   return (
-    <Pressable
+    <FarmPressable
       accessibilityRole="button"
       accessibilityLabel={title}
       aria-busy={loading}
@@ -39,7 +41,7 @@ export function AuthSubmit({
           <Text style={styles.arrow}>↗</Text>
         </View>
       )}
-    </Pressable>
+    </FarmPressable>
   );
 }
 
@@ -67,24 +69,26 @@ export function AuthSwitch({ registering = false }: { registering?: boolean }) {
 export function AuthError({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <Text accessibilityRole="alert" style={styles.error}>
-      {message}
-    </Text>
+    <FarmReveal>
+      <Text accessibilityRole="alert" style={styles.error}>
+        {message}
+      </Text>
+    </FarmReveal>
   );
 }
 
 export const formStyles = StyleSheet.create({
   form: { gap: 14 },
   heading: {
-    fontSize: 23,
+    fontSize: 26,
     fontWeight: "600",
     letterSpacing: -0.6,
     color: c.ink,
   },
   introduction: {
     color: c.muted,
-    fontSize: 13,
-    lineHeight: 20,
+    fontSize: 15,
+    lineHeight: 23,
     marginTop: 6,
     marginBottom: 22,
   },

@@ -1,36 +1,35 @@
-import { Image } from "expo-image";
+﻿import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import {
   DashboardModal,
   DashboardPage,
   DemoNote,
+  FarmButton,
 } from "../components/DashboardUI";
 import { FarmIcon } from "../components/FarmIcon";
+import { FarmPressable, FarmReveal } from "../components/FarmMotion";
+import { FarmTaskForm } from "../components/FarmTaskForm";
 import {
   FarmToolbar,
   WorkspaceAction,
   WorkspaceHeading,
   workspaceStyles,
 } from "../components/FarmWorkspaceUI";
-import { TaskList } from "../components/TaskList";
-import { crops, useDemoFarm } from "../demo-store";
+import { TaskList, type TaskStatus } from "../components/TaskList";
+import { crops, type FarmTask, useDemoFarm } from "../demo-store";
 import { serviceRoute } from "../home-content";
-import { farmColors as c } from "../theme";
+import { farmColors as c, farmSerif } from "../theme";
 
 type Crop = (typeof crops)[number];
-type Panel = "rotation" | "irrigation" | "insights" | Crop["id"];
+type Panel = "rotation" | "irrigation" | "insights" | "task" | Crop["id"];
 
 const farmPhoto = require("../../../../assets/images/farm/tractor-field.jpg");
 const irrigationPhoto = require("../../../../assets/images/farm/field-irrigation.jpg");
+const pageSpacing = { horizontalPadding: 18, topPadding: 12, sectionGap: 24 };
+const taskStatuses: TaskStatus[] = ["All", "To do", "Done"];
 const cropPhotos = {
   maize: require("../../../../assets/images/home/maize.jpg"),
   cotton: require("../../../../assets/images/home/cotton.jpg"),
@@ -55,32 +54,27 @@ const panelTitles: Record<Panel, string> = {
   rotation: "Crop rotation",
   irrigation: "Irrigation management",
   insights: "Farm insights",
+  task: "Add a farm task",
   maize: "Maize",
   cotton: "Cotton",
 };
 
 function CropProgress({
   crop,
-  divider,
   compact,
   onPress,
 }: {
   crop: Crop;
-  divider: boolean;
   compact: boolean;
   onPress: () => void;
 }) {
   return (
-    <Pressable
+    <FarmPressable
       accessibilityRole="button"
       accessibilityLabel={`${crop.name}, ${crop.stage}, ${crop.progress}% of demo cycle`}
       accessibilityHint="Opens field details"
       onPress={onPress}
-      style={({ pressed }) => [
-        s.cropRow,
-        divider && s.divider,
-        pressed && workspaceStyles.pressed,
-      ]}
+      style={[s.cropRow, { backgroundColor: crop.tone }]}
     >
       <Image
         source={cropPhotos[crop.id]}
@@ -89,10 +83,10 @@ function CropProgress({
         style={[s.cropImage, compact && s.compactCropImage]}
       />
       <View style={s.cropCopy}>
-        <Text style={s.cropName}>{crop.name}</Text>
         <Text style={s.cropMeta}>
           {crop.field} · {crop.acres} acres
         </Text>
+        <Text style={s.cropName}>{crop.name}</Text>
         <Text style={s.cropMeta}>{crop.stage}</Text>
         <View style={s.progress}>
           <View style={s.progressTrack}>
@@ -110,19 +104,23 @@ function CropProgress({
         </View>
       </View>
       <FarmIcon name="chevron" size={16} color={c.forest} />
-    </Pressable>
+    </FarmPressable>
   );
 }
 
 export function FarmScreen() {
   const [panel, setPanel] = useState<Panel | null>(null);
-  const { tasks, listings, enquiries } = useDemoFarm();
+  const [taskField, setTaskField] = useState<string>();
+  const [taskStatus, setTaskStatus] = useState<TaskStatus>("All");
+  const [taskNotice, setTaskNotice] = useState("");
+  const { tasks, addTask, listings, enquiries } = useDemoFarm();
   const { width, fontScale } = useWindowDimensions();
   const completed = tasks.filter((task) => task.done).length;
   const selectedCrop = crops.find((crop) => crop.id === panel);
-  const showPhoto = width >= 345 && fontScale <= 1.2;
-  const stackMetrics = fontScale > 1.45 || (width < 360 && fontScale > 1.2);
-  const compactCrop = width < 345 || fontScale > 1.3;
+  const stackMetrics =
+    fontScale > 1.42 || width < 320 || (width < 360 && fontScale > 1.18);
+  const compactCrop = width < 370 || fontScale > 1.25;
+  const showPhoto = width > 345 && fontScale <= 1.3;
   const insights = [
     { title: "Average cycle progress", value: `${averageProgress}%` },
     { title: "Tasks completed", value: `${completed}/${tasks.length}` },
@@ -130,15 +128,30 @@ export function FarmScreen() {
     { title: "Service enquiries", value: String(enquiries.length) },
   ];
 
+  function openTask(crop?: Crop) {
+    setTaskField(crop ? `${crop.name} · ${crop.field}` : undefined);
+    setPanel("task");
+  }
+
+  function saveTask(task: Pick<FarmTask, "title" | "crop" | "time">) {
+    addTask(task);
+    setTaskStatus("All");
+    setTaskNotice(`Task added: ${task.title}`);
+    setPanel(null);
+  }
+
   return (
-    <DashboardPage compact animateEntrance={false}>
+    <DashboardPage compact animateEntrance={false} contentSpacing={pageSpacing}>
       <FarmToolbar title="My Farm" pendingCount={tasks.length - completed} />
 
-      <View style={s.summary}>
+      <FarmReveal style={s.summary}>
         <View style={s.summaryHeader}>
           <View style={s.summaryCopy}>
+            <Text accessibilityRole="header" style={s.ledgerTitle}>
+              Field ledger
+            </Text>
             <View style={s.location}>
-              <FarmIcon name="pin" color={c.lime} size={16} />
+              <FarmIcon name="pin" color={c.forest} size={15} />
               <Text style={s.locationLabel}>Warangal, Telangana</Text>
             </View>
             <Text style={s.demoLabel}>Demo farm</Text>
@@ -172,36 +185,68 @@ export function FarmScreen() {
             </View>
           ))}
         </View>
-      </View>
+      </FarmReveal>
 
-      <View style={s.section}>
-        <View style={s.taskHeader}>
-          <Text accessibilityRole="header" style={s.taskTitle}>
-            Farm tasks
-          </Text>
-          <Text style={s.taskCount}>
-            {completed} of {tasks.length} done
-          </Text>
-        </View>
-        <TaskList />
-      </View>
-
-      <View style={s.section}>
-        <WorkspaceHeading title="Crop progress" />
-        <View style={workspaceStyles.list}>
-          {crops.map((crop, index) => (
+      <FarmReveal style={s.section} delay={65}>
+        <WorkspaceHeading title="Growing now" />
+        <View style={s.cropRows}>
+          {crops.map((crop) => (
             <CropProgress
               key={crop.id}
               crop={crop}
-              divider={index > 0}
               compact={compactCrop}
               onPress={() => setPanel(crop.id)}
             />
           ))}
         </View>
-      </View>
+      </FarmReveal>
 
-      <View style={s.section}>
+      <FarmReveal style={s.section} delay={120} animateLayout>
+        <WorkspaceHeading
+          title="Farm tasks"
+          action="Add task"
+          onAction={() => openTask()}
+        />
+        <View style={s.taskControls}>
+          <View
+            accessibilityRole="radiogroup"
+            accessibilityLabel="Filter farm tasks"
+            style={s.taskFilters}
+          >
+            {taskStatuses.map((status) => (
+              <FarmPressable
+                key={status}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: taskStatus === status }}
+                onPress={() => setTaskStatus(status)}
+                style={[s.taskFilter, taskStatus === status && s.activeFilter]}
+              >
+                <Text
+                  style={[
+                    s.filterLabel,
+                    taskStatus === status && s.activeFilterLabel,
+                  ]}
+                >
+                  {status}
+                </Text>
+              </FarmPressable>
+            ))}
+          </View>
+          <Text style={s.taskCount}>
+            {completed} of {tasks.length} done
+          </Text>
+        </View>
+        {taskNotice !== "" && (
+          <FarmReveal key={taskNotice}>
+            <Text style={s.taskNotice} accessibilityLiveRegion="polite">
+              {taskNotice}
+            </Text>
+          </FarmReveal>
+        )}
+        <TaskList status={taskStatus} />
+      </FarmReveal>
+
+      <FarmReveal style={s.section}>
         <WorkspaceHeading title="Farm tools" />
         <View style={workspaceStyles.list}>
           <WorkspaceAction
@@ -226,9 +271,9 @@ export function FarmScreen() {
             onPress={() => router.navigate(serviceRoute("Expert support"))}
           />
         </View>
-      </View>
+      </FarmReveal>
 
-      <View style={s.section}>
+      <FarmReveal style={s.section}>
         <WorkspaceHeading
           title="Farm insights"
           action="View details"
@@ -242,7 +287,7 @@ export function FarmScreen() {
             </View>
           ))}
         </View>
-      </View>
+      </FarmReveal>
 
       <DemoNote />
 
@@ -251,6 +296,9 @@ export function FarmScreen() {
         visible={panel !== null}
         onClose={() => setPanel(null)}
       >
+        {panel === "task" && (
+          <FarmTaskForm initialField={taskField} onSave={saveTask} />
+        )}
         {selectedCrop && (
           <>
             <Image
@@ -272,6 +320,10 @@ export function FarmScreen() {
               </Text>
             </View>
             <Text style={s.detailText}>{selectedCrop.note}</Text>
+            <FarmButton
+              title="Add a follow-up task"
+              onPress={() => openTask(selectedCrop)}
+            />
             <DemoNote>Example crop record for planning practice.</DemoNote>
           </>
         )}
@@ -334,106 +386,149 @@ export function FarmScreen() {
 
 const s = StyleSheet.create({
   summary: {
-    borderRadius: 22,
-    backgroundColor: c.forest,
-    padding: 8,
-    gap: 7,
+    borderRadius: 23,
+    backgroundColor: "#F1E7D3",
+    borderWidth: 1,
+    borderColor: "#DECFB6",
+    overflow: "hidden",
   },
-  summaryHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
-  summaryCopy: { flex: 1, gap: 3 },
-  location: { flexDirection: "row", alignItems: "center", gap: 6 },
+  summaryHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 16,
+    gap: 12,
+  },
+  summaryCopy: { flex: 1, gap: 5 },
+  ledgerTitle: {
+    color: c.forest,
+    fontFamily: farmSerif,
+    fontSize: 36,
+    letterSpacing: -1.2,
+  },
+  location: { flexDirection: "row", alignItems: "center", gap: 5 },
   locationLabel: {
-    color: c.white,
-    fontSize: 16,
-    fontWeight: "600",
     flexShrink: 1,
+    color: c.forest,
+    fontSize: 13,
+    fontWeight: "600",
   },
-  demoLabel: { color: c.lime, fontSize: 12, fontWeight: "600" },
+  demoLabel: { color: "#68563D", fontSize: 12, fontWeight: "600" },
   summaryPhoto: {
-    width: 88,
-    height: 49,
-    borderRadius: 10,
-    backgroundColor: c.ink,
+    width: "31%",
+    height: 110,
+    borderRadius: 12,
+    backgroundColor: c.sage,
   },
   metrics: {
     flexDirection: "row",
-    backgroundColor: c.ink,
-    borderRadius: 13,
-    paddingVertical: 6,
+    backgroundColor: c.forest,
+    paddingVertical: 13,
+    paddingHorizontal: 5,
   },
   metricsStack: {
     flexDirection: "column",
-    paddingHorizontal: 10,
-    paddingVertical: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 5,
   },
-  metric: { flex: 1, paddingHorizontal: 6, gap: 2 },
+  metric: { flex: 1, paddingHorizontal: 10, alignItems: "center", gap: 2 },
   metricInline: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 6,
-    gap: 8,
+    paddingVertical: 8,
+    gap: 10,
   },
-  metricLeftBorder: { borderLeftWidth: 1, borderLeftColor: c.forest },
-  metricTopBorder: { borderTopWidth: 1, borderTopColor: c.forest },
+  metricLeftBorder: { borderLeftWidth: 1, borderLeftColor: "#61806B" },
+  metricTopBorder: { borderTopWidth: 1, borderTopColor: "#61806B" },
   metricValue: {
     color: c.white,
-    fontSize: 20,
-    fontWeight: "700",
+    fontFamily: farmSerif,
+    fontSize: 27,
     fontVariant: ["tabular-nums"],
   },
-  metricLabel: { color: c.paper, fontSize: 11, fontWeight: "600" },
-  metricLabelInline: { flex: 1 },
-  section: { gap: 3 },
-  taskHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    minHeight: 30,
-  },
-  taskTitle: {
-    flex: 1,
-    color: c.ink,
-    fontSize: 18,
-    fontWeight: "700",
-    letterSpacing: -0.3,
-  },
-  taskCount: {
-    maxWidth: "46%",
-    color: c.forest,
+  metricLabel: {
+    color: "#EDF0D8",
     fontSize: 12,
     fontWeight: "600",
-    backgroundColor: c.lime,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 9,
+    textAlign: "center",
   },
+  metricLabelInline: { flex: 1, textAlign: "left" },
+  section: { gap: 9 },
+  taskControls: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  taskFilters: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 3,
+    padding: 3,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: c.line,
+    backgroundColor: c.white,
+  },
+  taskFilter: {
+    minHeight: 44,
+    minWidth: 44,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: 10,
+  },
+  activeFilter: { backgroundColor: c.forest },
+  filterLabel: { color: c.forest, fontSize: 13, fontWeight: "700" },
+  activeFilterLabel: { color: c.white },
+  taskCount: {
+    color: c.forest,
+    fontSize: 13,
+    fontWeight: "700",
+    paddingVertical: 5,
+  },
+  taskNotice: {
+    color: c.forest,
+    backgroundColor: c.sage,
+    padding: 11,
+    borderRadius: 11,
+    fontSize: 14,
+  },
+  cropRows: { gap: 8 },
   cropRow: {
     flexDirection: "row",
     alignItems: "center",
-    minHeight: 76,
-    gap: 8,
-    paddingVertical: 6,
+    minHeight: 114,
+    gap: 12,
+    padding: 11,
+    borderRadius: 17,
   },
   divider: { borderTopWidth: 1, borderColor: c.line },
   cropImage: {
-    width: 64,
-    height: 62,
+    width: 79,
+    height: 84,
     borderRadius: 11,
     backgroundColor: c.sage,
   },
-  compactCropImage: { width: 48, height: 49 },
-  cropCopy: { flex: 1, gap: 2 },
-  cropName: { color: c.ink, fontSize: 15, fontWeight: "700" },
-  cropMeta: { color: c.forest, fontSize: 12, fontWeight: "500" },
+  compactCropImage: { width: 52, height: 60 },
+  cropCopy: { flex: 1, gap: 3 },
+  cropName: {
+    color: c.ink,
+    fontFamily: farmSerif,
+    fontSize: 23,
+    letterSpacing: -0.35,
+  },
+  cropMeta: { color: c.forest, fontSize: 13, fontWeight: "500" },
   progress: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 7,
-    marginTop: 1,
+    gap: 8,
+    marginTop: 2,
   },
   progressTrack: {
-    height: 5,
-    backgroundColor: c.sage,
+    height: 6,
+    backgroundColor: c.white,
     flex: 1,
     borderRadius: 4,
     overflow: "hidden",
@@ -441,50 +536,50 @@ const s = StyleSheet.create({
   progressFill: { height: "100%", borderRadius: 4 },
   progressLabel: {
     color: c.forest,
-    fontSize: 12,
-    fontWeight: "600",
+    fontSize: 13,
+    fontWeight: "700",
     fontVariant: ["tabular-nums"],
   },
-  insightPreview: { flexDirection: "row", gap: 6 },
+  insightPreview: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   insightStat: {
     flex: 1,
     backgroundColor: c.sage,
     borderRadius: 15,
-    padding: 8,
-    gap: 3,
+    padding: 14,
+    gap: 4,
   },
   insightNumber: {
     color: c.forest,
-    fontSize: 22,
-    fontWeight: "700",
+    fontFamily: farmSerif,
+    fontSize: 28,
     fontVariant: ["tabular-nums"],
   },
   insightLabel: {
     color: c.ink,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: "600",
     flexShrink: 1,
   },
   detailImage: {
     width: "100%",
-    aspectRatio: 2.5,
+    aspectRatio: 2.6,
     borderRadius: 15,
     backgroundColor: c.sage,
   },
   detailCard: {
-    padding: 8,
-    gap: 6,
+    padding: 13,
+    gap: 5,
     borderRadius: 14,
     backgroundColor: c.white,
   },
-  detailText: { color: c.ink, fontSize: 14, lineHeight: 21 },
+  detailText: { color: c.ink, fontSize: 15, lineHeight: 22 },
   insightDetail: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    minHeight: 48,
+    minHeight: 54,
     gap: 8,
     paddingVertical: 8,
   },
-  detailValue: { color: c.forest, fontSize: 15, fontWeight: "700" },
+  detailValue: { color: c.forest, fontSize: 16, fontWeight: "700" },
 });

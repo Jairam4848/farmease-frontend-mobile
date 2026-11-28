@@ -1,10 +1,9 @@
 import { type Tabs } from "expo-router";
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 import {
-  AccessibilityInfo,
   Animated,
   Easing,
-  Pressable,
+  Platform,
   StyleSheet,
   Text,
   View,
@@ -13,6 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { farmColors as c } from "../theme";
 import { FarmIcon, type FarmIconName } from "./FarmIcon";
+import { FarmPressable, useFarmReducedMotion } from "./FarmMotion";
 
 type TabBarProps = Parameters<
   NonNullable<ComponentProps<typeof Tabs>["tabBar"]>
@@ -27,11 +27,12 @@ const tabs: { route: string; label: string; icon: FarmIconName }[] = [
 
 const DOCK_PADDING = 5;
 const DOCK_BORDER = 1;
+export const farmTabBarHeight = 64;
 
 export function FarmTabBar({ state, navigation, descriptors }: TabBarProps) {
   const insets = useSafeAreaInsets();
   const [width, setWidth] = useState(0);
-  const [reduceMotion, setReduceMotion] = useState<boolean | null>(null);
+  const reduceMotion = useFarmReducedMotion();
   const [position] = useState(() => new Animated.Value(0));
   const positioned = useRef(false);
   const previousWidth = useRef(0);
@@ -41,40 +42,20 @@ export function FarmTabBar({ state, navigation, descriptors }: TabBarProps) {
     Math.max(0, width - (DOCK_PADDING + DOCK_BORDER) * 2) / tabs.length;
 
   useEffect(() => {
-    let mounted = true;
-    AccessibilityInfo.isReduceMotionEnabled().then(
-      (reduced) => {
-        if (mounted) setReduceMotion(reduced);
-      },
-      () => {
-        if (mounted) setReduceMotion(true);
-      },
-    );
-    const subscription = AccessibilityInfo.addEventListener(
-      "reduceMotionChanged",
-      setReduceMotion,
-    );
-    return () => {
-      mounted = false;
-      subscription.remove();
-    };
-  }, []);
-
-  useEffect(() => {
     if (!slotWidth || activeIndex < 0) return;
     const target = activeIndex * slotWidth;
     const resized = previousWidth.current !== width;
     previousWidth.current = width;
-    if (!positioned.current || reduceMotion !== false || resized) {
+    if (!positioned.current || reduceMotion || resized) {
       position.setValue(target);
       positioned.current = true;
       return;
     }
     const animation = Animated.timing(position, {
       toValue: target,
-      duration: 260,
+      duration: 440,
       easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== "web",
     });
     animation.start();
     return () => animation.stop();
@@ -112,11 +93,12 @@ export function FarmTabBar({ state, navigation, descriptors }: TabBarProps) {
           if (!route) return null;
           const selected = state.routes[state.index]?.key === route.key;
           return (
-            <Pressable
+            <FarmPressable
               key={route.key}
               accessibilityRole="tab"
               accessibilityLabel={item.label}
               aria-selected={selected}
+              accessibilityState={{ selected }}
               testID={descriptors[route.key]?.options.tabBarButtonTestID}
               onPress={() => {
                 const event = navigation.emit({
@@ -134,13 +116,13 @@ export function FarmTabBar({ state, navigation, descriptors }: TabBarProps) {
             >
               <FarmIcon
                 name={item.icon}
-                color={selected ? "#FFFFFF" : "#000000"}
-                size={19}
+                color={selected ? c.lime : "#EAF0DF"}
+                size={21}
               />
               <Text style={[s.label, selected && s.selectedLabel]}>
                 {item.label}
               </Text>
-            </Pressable>
+            </FarmPressable>
           );
         })}
       </View>
@@ -163,32 +145,37 @@ const s = StyleSheet.create({
     position: "relative",
     padding: DOCK_PADDING,
     borderWidth: DOCK_BORDER,
-    borderColor: "rgba(255, 255, 255, 0.65)",
-    borderRadius: 30,
-    backgroundColor: "rgba(255, 253, 246, 0.38)",
+    borderColor: "#3C5342",
+    borderRadius: 24,
+    backgroundColor: c.forest,
     width: "100%",
-    // maxWidth: 460,
+    maxWidth: 512,
     alignSelf: "center",
-    boxShadow: "0 5px 20px rgba(30, 55, 33, 0.10)",
+    boxShadow: "0 10px 32px rgba(26, 43, 28, 0.24)",
   },
   selection: {
     position: "absolute",
     left: DOCK_PADDING,
     top: DOCK_PADDING,
     bottom: DOCK_PADDING,
-    borderRadius: 30,
-    backgroundColor: c.forest,
+    borderRadius: 19,
+    backgroundColor: "#415A3C",
   },
   tab: {
     flex: 1,
-    minHeight: 46,
-    borderRadius: 30,
+    minHeight: farmTabBarHeight - 2 * (DOCK_PADDING + DOCK_BORDER),
+    borderRadius: 19,
     alignItems: "center",
     justifyContent: "center",
     gap: 3,
     paddingVertical: 5,
   },
   pressed: { opacity: 0.6 },
-  label: { color: "#000000", fontSize: 9, lineHeight: 12, fontWeight: "500" },
-  selectedLabel: { color: "#FFFFFF", fontWeight: "700" },
+  label: {
+    color: "#EAF0DF",
+    fontSize: 11,
+    fontWeight: "600",
+    textAlign: "center",
+  },
+  selectedLabel: { color: c.lime, fontWeight: "700" },
 });

@@ -10,7 +10,12 @@ import {
 } from "@/features/dashboard/components/FarmWorkspaceUI";
 import { type Enquiry } from "@/features/dashboard/demo-store";
 
-import { services, type ServiceId } from "../service-content";
+import {
+  jobPlans,
+  services,
+  type FarmJobPlan,
+  type ServiceId,
+} from "../service-content";
 import { serviceStyles as s } from "../service-styles";
 
 export function ServiceDirectory({
@@ -32,6 +37,32 @@ export function ServiceDirectory({
         />
       ))}
     </View>
+  );
+}
+
+export function JobPlanner({
+  onSelect,
+}: {
+  onSelect: (plan: FarmJobPlan) => void;
+}) {
+  return (
+    <>
+      <Text style={s.panelCopy}>
+        Pick a job to start an editable enquiry for your farm.
+      </Text>
+      <View style={workspaceStyles.list}>
+        {jobPlans.map((plan, index) => (
+          <WorkspaceAction
+            key={plan.service}
+            icon={plan.icon}
+            title={plan.title}
+            detail={plan.detail}
+            divider={index > 0}
+            onPress={() => onSelect(plan)}
+          />
+        ))}
+      </View>
+    </>
   );
 }
 

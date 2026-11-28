@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { Image } from "expo-image";
 
 import {
   DashboardPage,
@@ -7,6 +8,7 @@ import {
   dashboardStyles as ui,
 } from "../components/DashboardUI";
 import { FarmIcon, type FarmIconName } from "../components/FarmIcon";
+import { FarmPressable } from "../components/FarmMotion";
 import { useDemoFarm } from "../demo-store";
 import { farmColors as c } from "../theme";
 
@@ -26,7 +28,7 @@ export function ProfileScreen() {
     },
     {
       title: "Harvest listings",
-      detail: `${listings.length} sample listings in your harvest shelf`,
+      detail: `${listings.length} demo listings in the marketplace`,
       icon: "market",
       onPress: () => router.navigate("/(tabs)/market"),
     },
@@ -45,14 +47,15 @@ export function ProfileScreen() {
   ];
   return (
     <DashboardPage
-      title="Your story."
-      accent="Still growing."
-      eyebrow="YOU / THE HEART OF YOUR FARM"
+      title="Your farm profile"
     >
       <View style={s.identity}>
-        <View style={s.avatar}>
-          <FarmIcon name="user" size={31} color={c.forest} />
-        </View>
+        <Image
+          source={require("../../../../assets/images/home/farmer.jpg")}
+          contentFit="cover"
+          accessible={false}
+          style={s.avatar}
+        />
         <View style={{ flex: 1, gap: 7 }}>
           <Text style={s.name}>A FarmEase farmer</Text>
           <Text style={s.identityText}>Demo farm · Warangal, Telangana</Text>
@@ -64,13 +67,13 @@ export function ProfileScreen() {
           <Text style={s.milestoneUnit}> / {tasks.length}</Text>
         </Text>
         <View style={{ flex: 1, gap: 5 }}>
-          <Text style={ui.title}>Small steps add up.</Text>
-          <Text style={ui.body}>Fieldnotes completed in your demo.</Text>
+          <Text style={ui.title}>Farm tasks completed</Text>
+          <Text style={ui.body}>View your full task list in My Farm.</Text>
         </View>
       </View>
       <View style={ui.card}>
         {links.map((item, index) => (
-          <Pressable
+          <FarmPressable
             key={item.title}
             accessibilityRole="button"
             onPress={item.onPress}
@@ -88,21 +91,21 @@ export function ProfileScreen() {
               <Text style={s.menuDetail}>{item.detail}</Text>
             </View>
             <FarmIcon name="arrow" size={16} />
-          </Pressable>
+          </FarmPressable>
         ))}
       </View>
       <DemoNote>
         This is a preview account. The farm, weather, market prices, and records
         are illustrative. Demo changes reset when the app restarts.
       </DemoNote>
-      <Pressable
+      <FarmPressable
         accessibilityRole="button"
         onPress={() => router.replace("/(auth)/login")}
         style={s.login}
       >
         <Text style={s.loginText}>Back to log in</Text>
         <FarmIcon name="arrow" color={c.clay} size={18} />
-      </Pressable>
+      </FarmPressable>
     </DashboardPage>
   );
 }
@@ -130,7 +133,7 @@ const s = StyleSheet.create({
     fontWeight: "500",
     letterSpacing: -0.5,
   },
-  identityText: { color: "#BDCCB1", fontSize: 11, lineHeight: 17 },
+  identityText: { color: "#DAE3CC", fontSize: 14, lineHeight: 20 },
   milestone: {
     flexDirection: "row",
     alignItems: "center",
@@ -162,8 +165,8 @@ const s = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  menuTitle: { color: c.ink, fontSize: 13, fontWeight: "600" },
-  menuDetail: { color: c.muted, fontSize: 10, lineHeight: 16 },
+  menuTitle: { color: c.ink, fontSize: 16, fontWeight: "700" },
+  menuDetail: { color: c.muted, fontSize: 13, lineHeight: 19 },
   login: {
     flexDirection: "row",
     minHeight: 48,
@@ -173,5 +176,5 @@ const s = StyleSheet.create({
     borderTopColor: c.line,
     paddingTop: 15,
   },
-  loginText: { color: c.clay, fontSize: 13, fontWeight: "600" },
+  loginText: { color: c.clay, fontSize: 15, fontWeight: "700" },
 });

@@ -1,20 +1,18 @@
-import { Image } from "expo-image";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+﻿import { Image } from "expo-image";
+import { StyleSheet, Text, View } from "react-native";
 
 import { FarmIcon } from "@/features/dashboard/components/FarmIcon";
-import { workspaceStyles } from "@/features/dashboard/components/FarmWorkspaceUI";
-import { farmColors as c } from "@/features/dashboard/theme";
+import { FarmPressable } from "@/features/dashboard/components/FarmMotion";
 import { type Listing } from "@/features/dashboard/demo-store";
+import { farmColors as c } from "@/features/dashboard/theme";
 
 import { listingPhoto, marketAmount, marketQuantity } from "../market-content";
 
 export function MarketListingCard({
   listing,
-  width,
   onPress,
 }: {
   listing: Listing;
-  width: number;
   onPress: () => void;
 }) {
   const photo = listingPhoto(listing);
@@ -22,16 +20,12 @@ export function MarketListingCard({
   const quantity = marketQuantity.format(listing.quantity);
 
   return (
-    <Pressable
+    <FarmPressable
       accessibilityRole="button"
       accessibilityLabel={`${listing.name}, ${askingPrice} per quintal, ${quantity} tonnes`}
       accessibilityHint="Opens the listing details"
       onPress={onPress}
-      style={({ pressed }) => [
-        s.listing,
-        { width },
-        pressed && workspaceStyles.pressed,
-      ]}
+      style={s.listing}
     >
       {photo ? (
         <Image
@@ -42,59 +36,65 @@ export function MarketListingCard({
         />
       ) : (
         <View style={[s.listingPhoto, s.placeholder]}>
-          <FarmIcon name="sprout" size={26} color={c.forest} />
+          <FarmIcon name="sprout" size={34} color={c.forest} />
         </View>
       )}
       <View style={s.listingCopy}>
+        <Text style={s.listingMeta}>
+          {listing.category} · {quantity} t
+        </Text>
         <Text style={s.listingName}>{listing.name}</Text>
         <Text style={s.listingPrice}>
           {askingPrice} <Text style={s.unit}>/ quintal</Text>
         </Text>
-        <Text style={s.listingMeta}>
-          {quantity} t · {listing.category}
-        </Text>
         <View style={s.listingAction}>
-          <Text style={s.listingActionLabel}>View listing</Text>
-          <FarmIcon name="chevron" size={12} color={c.forest} />
+          <Text style={s.listingActionLabel}>Details</Text>
+          <FarmIcon name="forward" size={16} color={c.clay} />
         </View>
       </View>
-    </Pressable>
+    </FarmPressable>
   );
 }
 
 const s = StyleSheet.create({
   listing: {
+    flex: 1,
     overflow: "hidden",
     backgroundColor: c.white,
     borderColor: c.line,
     borderWidth: 1,
-    borderRadius: 15,
+    borderRadius: 16,
   },
-  listingPhoto: { width: "100%", aspectRatio: 1.65, backgroundColor: c.sage },
+  listingPhoto: {
+    width: "100%",
+    aspectRatio: 1.54,
+    maxHeight: 230,
+    backgroundColor: c.sage,
+  },
   placeholder: { justifyContent: "center", alignItems: "center" },
-  listingCopy: { flex: 1, padding: 7, gap: 4 },
-  listingName: { color: c.ink, fontSize: 13, fontWeight: "600" },
+  listingCopy: { flex: 1, padding: 12, gap: 6 },
+  listingName: { color: c.ink, fontSize: 17, fontWeight: "700" },
   listingPrice: {
     color: c.forest,
-    fontSize: 13,
+    fontSize: 19,
     fontWeight: "700",
     fontVariant: ["tabular-nums"],
   },
-  unit: { color: c.ink, fontSize: 10, fontWeight: "500" },
-  listingMeta: { color: c.ink, fontSize: 10 },
+  unit: { color: c.ink, fontSize: 12, fontWeight: "500" },
+  listingMeta: { color: c.forest, fontSize: 12, lineHeight: 17 },
   listingAction: {
-    minHeight: 29,
+    minHeight: 26,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    gap: 2,
+    gap: 3,
     marginTop: "auto",
-    paddingTop: 4,
+    paddingTop: 5,
   },
   listingActionLabel: {
     flexShrink: 1,
     color: c.forest,
-    fontSize: 11,
-    fontWeight: "600",
+    fontSize: 13,
+    fontWeight: "700",
   },
 });

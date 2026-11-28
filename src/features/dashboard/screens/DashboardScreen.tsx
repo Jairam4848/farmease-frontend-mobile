@@ -1,13 +1,7 @@
-import { Image } from "expo-image";
+﻿import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import {
   DashboardModal,
@@ -15,47 +9,111 @@ import {
   FarmButton,
 } from "../components/DashboardUI";
 import { FarmIcon } from "../components/FarmIcon";
+import { FarmPressable, FarmReveal } from "../components/FarmMotion";
 import {
   FarmToolbar,
   WorkspaceAction,
   WorkspaceHeading,
   workspaceStyles,
 } from "../components/FarmWorkspaceUI";
+import { TaskList } from "../components/TaskList";
 import { useDemoFarm } from "../demo-store";
 import {
   farmRoute,
   featureDetails,
+  fieldGuides,
   marketPrices,
   marketRoute,
   quickAccess,
   type FeatureDetail,
+  type FieldGuide,
 } from "../home-content";
-import { farmColors as c, formatRupees } from "../theme";
+import { farmColors as c, farmSerif, formatRupees } from "../theme";
 
 const farmPhoto = require("../../../../assets/images/home/maize-field.jpg");
+const guidePhoto = require("../../../../assets/images/farm/field-irrigation.jpg");
 const featuredShortcuts = quickAccess.filter(
   ({ shortcutLabel }) => shortcutLabel,
 );
+const pageSpacing = { horizontalPadding: 18, topPadding: 12, sectionGap: 24 };
 
-type Sheet = FeatureDetail | "features" | "market";
+type Sheet = FeatureDetail | "features" | "market" | "guide" | "tasks";
+
+function PriceRows({
+  items,
+  onPress,
+}: {
+  items: typeof marketPrices;
+  onPress?: () => void;
+}) {
+  return (
+    <View style={s.priceBoard}>
+      {items.map((item, index) => {
+        const row = (
+          <>
+            <Image
+              source={item.image}
+              contentFit="cover"
+              accessible={false}
+              style={s.cropPhoto}
+            />
+            <View style={s.rowCopy}>
+              <Text style={s.rowTitle}>{item.crop}</Text>
+              <Text style={s.rowMeta}>Sample · per tonne</Text>
+            </View>
+            <View style={s.marketAmount}>
+              <Text style={s.marketPrice}>{formatRupees(item.price)}</Text>
+              <Text style={s.marketChange}>↑ {item.change}%</Text>
+            </View>
+          </>
+        );
+        const style = [s.marketRow, index > 0 && s.divider];
+        return onPress ? (
+          <FarmPressable
+            key={item.crop}
+            accessibilityRole="button"
+            accessibilityLabel={`${item.crop}, ${formatRupees(item.price)} per tonne, up ${item.change} percent. View sample prices.`}
+            onPress={onPress}
+            style={style}
+          >
+            {row}
+          </FarmPressable>
+        ) : (
+          <View key={item.crop} style={style}>
+            {row}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
 
 export function DashboardScreen() {
   const { tasks } = useDemoFarm();
   const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [guide, setGuide] = useState<FieldGuide | null>(null);
   const { width, fontScale } = useWindowDimensions();
-  const pendingCount = tasks.filter((task) => !task.done).length;
-  const showFarmPhoto = width >= 350 && fontScale <= 1.2;
-  const singleColumn = width < 320 || fontScale > 1.35;
+  const pendingTasks = tasks.filter((task) => !task.done);
+  const nextTask = pendingTasks[0];
+  const singleColumn = width < 335 || fontScale > 1.3;
   const detail =
-    sheet && sheet !== "features" && sheet !== "market"
+    sheet &&
+    sheet !== "features" &&
+    sheet !== "market" &&
+    sheet !== "guide" &&
+    sheet !== "tasks"
       ? featureDetails[sheet]
       : null;
   const sheetTitle =
     sheet === "features"
       ? "All shortcuts"
       : sheet === "market"
-        ? "Market prices"
-        : detail?.title;
+        ? "Sample market prices"
+        : sheet === "guide"
+          ? (guide?.title ?? "Field guide")
+          : sheet === "tasks"
+            ? "Next farm task"
+            : detail?.title;
 
   function openShortcut({ destination }: (typeof quickAccess)[number]) {
     if (typeof destination === "object" && "detail" in destination) {
@@ -66,65 +124,93 @@ export function DashboardScreen() {
     router.navigate(destination);
   }
 
+  function closeSheet() {
+    setSheet(null);
+    setGuide(null);
+  }
+
   return (
-    <DashboardPage compact animateEntrance={false}>
-      <FarmToolbar title="FarmEase" pendingCount={pendingCount} />
+    <DashboardPage compact animateEntrance={false} contentSpacing={pageSpacing}>
+      <FarmToolbar title="FarmEase" pendingCount={pendingTasks.length} />
 
-      <View style={s.overview}>
-        <View style={s.overviewMain}>
-          <View style={s.overviewCopy}>
-            <Text accessibilityRole="header" style={s.overviewTitle}>
-              Farm overview
-            </Text>
-            <Text style={s.overviewStatus}>
-              {pendingCount
-                ? `${pendingCount} pending ${pendingCount === 1 ? "task" : "tasks"}`
-                : "Tasks up to date"}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.navigate(farmRoute)}
-              style={({ pressed }) => [
-                s.overviewAction,
-                pressed && workspaceStyles.pressed,
-              ]}
-            >
-              <Text style={s.overviewActionLabel}>Open My Farm</Text>
-              <FarmIcon name="forward" size={15} color={c.forest} />
-            </Pressable>
+      <FarmReveal style={s.hero}>
+        <Image
+          source={farmPhoto}
+          contentFit="cover"
+          contentPosition="center"
+          accessible={false}
+          style={s.heroPhoto}
+        />
+        <View style={s.heroCopy}>
+          <View style={s.location}>
+            <FarmIcon name="pin" size={15} color={c.lime} />
+            <Text style={s.locationLabel}>Warangal · Demo farm</Text>
           </View>
-          {showFarmPhoto && (
-            <Image
-              source={farmPhoto}
-              contentFit="cover"
-              contentPosition="right"
-              accessible={false}
-              style={s.overviewPhoto}
-            />
-          )}
+          <Text accessibilityRole="header" style={s.heroTitle}>
+            Your farm journal
+          </Text>
+          <Text style={s.heroBody}>
+            Plan your fieldwork, follow produce prices, and find help for your
+            next job.
+          </Text>
+          <FarmPressable
+            accessibilityRole="button"
+            onPress={() => router.navigate(farmRoute)}
+            style={s.heroAction}
+          >
+            <Text style={s.heroActionLabel}>Open My Farm</Text>
+            <FarmIcon name="arrow" size={16} color={c.forest} />
+          </FarmPressable>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Sample weather for Warangal, 28 degrees and mostly sunny"
-          onPress={() => setSheet("weather")}
-          style={({ pressed }) => [
-            s.weather,
-            pressed && workspaceStyles.pressed,
-          ]}
-        >
-          <View style={s.weatherIcon}>
-            <FarmIcon name="forecast" size={21} color={c.forest} />
-          </View>
-          <View style={s.weatherCopy}>
-            <Text style={s.rowTitle}>Warangal</Text>
-            <Text style={s.rowMeta}>Sample forecast</Text>
-          </View>
-          <Text style={s.weatherValue}>28°</Text>
-          <FarmIcon name="chevron" size={16} color={c.forest} />
-        </Pressable>
-      </View>
+      </FarmReveal>
 
-      <View style={s.section}>
+      <FarmReveal style={s.section} delay={65} animateLayout>
+        <WorkspaceHeading title="Today on the farm" />
+        <View style={s.dailyBoard}>
+          <FarmPressable
+            accessibilityRole="button"
+            onPress={() => setSheet("tasks")}
+            style={s.dailyRow}
+          >
+            <View style={s.dailyIcon}>
+              <FarmIcon
+                name={nextTask ? "check" : "sprout"}
+                size={22}
+                color={c.forest}
+              />
+            </View>
+            <FarmReveal key={nextTask?.id ?? "caught-up"} style={s.rowCopy}>
+              <Text style={s.rowTitle}>
+                {nextTask?.title ?? "You’re all caught up"}
+              </Text>
+              <Text style={s.rowMeta}>
+                {nextTask
+                  ? `${nextTask.crop} · ${nextTask.time}`
+                  : "All farm tasks are complete"}
+              </Text>
+            </FarmReveal>
+            <FarmIcon name="chevron" size={17} color={c.forest} />
+          </FarmPressable>
+          <FarmPressable
+            accessibilityRole="button"
+            accessibilityLabel="Sample weather for Warangal, 28 degrees and mostly sunny"
+            onPress={() => setSheet("weather")}
+            style={[s.dailyRow, s.divider]}
+          >
+            <View style={[s.dailyIcon, s.weatherIcon]}>
+              <FarmIcon name="forecast" size={22} color={c.forest} />
+            </View>
+            <View style={s.rowCopy}>
+              <Text style={s.rowTitle}>Mostly sunny</Text>
+              <Text style={s.rowMeta}>Warangal · Sample forecast</Text>
+            </View>
+            <Text style={s.weatherValue}>28°</Text>
+            <FarmIcon name="chevron" size={17} color={c.forest} />
+          </FarmPressable>
+        </View>
+      </FarmReveal>
+
+      <FarmReveal style={s.section} delay={120}>
         <WorkspaceHeading
           title="Quick actions"
           action="All shortcuts"
@@ -132,84 +218,102 @@ export function DashboardScreen() {
         />
         <View style={s.shortcutGrid}>
           {featuredShortcuts.map((item) => (
-            <Pressable
+            <FarmPressable
               key={item.label}
               accessibilityRole="button"
               accessibilityLabel={item.label}
               onPress={() => openShortcut(item)}
-              style={({ pressed }) => [
+              style={[
                 s.shortcut,
+                { backgroundColor: item.background },
                 singleColumn && s.shortcutFull,
-                pressed && workspaceStyles.pressed,
               ]}
             >
-              <View
-                style={[s.shortcutIcon, { backgroundColor: item.background }]}
-              >
-                <FarmIcon name={item.icon} color={c.forest} size={21} />
-              </View>
+              <FarmIcon name={item.icon} color={c.forest} size={21} />
               <Text style={s.shortcutLabel}>{item.shortcutLabel}</Text>
-            </Pressable>
+              <FarmIcon name="arrow" color={c.forest} size={14} />
+            </FarmPressable>
           ))}
         </View>
-      </View>
+      </FarmReveal>
 
-      <View style={s.section}>
+      <FarmReveal style={s.section}>
         <WorkspaceHeading
           title="Market prices"
           action="View prices"
           onAction={() => setSheet("market")}
         />
-        <View style={workspaceStyles.list}>
-          {marketPrices.slice(0, 2).map((item, index) => (
-            <Pressable
-              key={item.crop}
-              accessibilityRole="button"
-              accessibilityLabel={`${item.crop}, ${formatRupees(item.price)} per tonne, up ${item.change} percent. View sample prices.`}
-              onPress={() => setSheet("market")}
-              style={({ pressed }) => [
-                s.marketRow,
-                index > 0 && s.divider,
-                pressed && workspaceStyles.pressed,
-              ]}
-            >
-              <Image
-                source={item.image}
-                contentFit="cover"
-                accessible={false}
-                style={s.cropPhoto}
-              />
-              <View style={s.marketCopy}>
-                <Text style={s.rowTitle}>{item.crop}</Text>
-                <Text style={s.rowMeta}>Sample · per tonne</Text>
-              </View>
-              <View style={s.marketAmount}>
-                <Text style={s.marketPrice}>{formatRupees(item.price)}</Text>
-                <Text style={s.marketChange}>↑ {item.change}%</Text>
-              </View>
-            </Pressable>
-          ))}
-          <WorkspaceAction
-            icon="plus"
-            title="List your harvest"
-            detail="Create a demo listing"
-            tone={c.peach}
-            divider
-            onPress={() =>
-              router.navigate({
-                pathname: marketRoute,
-                params: { create: "1" },
-              })
-            }
+        <PriceRows
+          items={marketPrices.slice(0, 2)}
+          onPress={() => setSheet("market")}
+        />
+        <FarmPressable
+          accessibilityRole="button"
+          style={s.listAction}
+          onPress={() =>
+            router.navigate({ pathname: marketRoute, params: { create: "1" } })
+          }
+        >
+          <FarmIcon name="plus" size={19} color={c.forest} />
+          <Text style={s.listActionLabel}>List your harvest</Text>
+          <FarmIcon name="forward" size={17} color={c.forest} />
+        </FarmPressable>
+      </FarmReveal>
+
+      <FarmReveal style={s.section}>
+        <WorkspaceHeading title="Field guide" />
+        <FarmPressable
+          accessibilityRole="button"
+          onPress={() => setSheet("guide")}
+          style={s.guide}
+        >
+          <Image
+            source={guidePhoto}
+            contentFit="cover"
+            accessible={false}
+            style={s.guidePhoto}
           />
-        </View>
-      </View>
+          <View style={s.guideCopy}>
+            <Text style={s.guideTitle}>Small steps for better records</Text>
+            <Text style={s.guideBody}>
+              Field walks, harvest sales, and service planning.
+            </Text>
+            <View style={s.guideLink}>
+              <Text style={s.guideLinkLabel}>Browse three guides</Text>
+              <FarmIcon name="arrow" color={c.forest} size={16} />
+            </View>
+          </View>
+        </FarmPressable>
+      </FarmReveal>
 
       <DashboardModal
         title={sheetTitle ?? ""}
         visible={sheet !== null}
-        onClose={() => setSheet(null)}
+        onClose={closeSheet}
       >
+        {sheet === "tasks" && (
+          <>
+            {nextTask ? (
+              <>
+                <Text style={s.sheetCopy}>
+                  Mark this task when you’ve finished it.
+                </Text>
+                <TaskList taskId={nextTask.id} />
+              </>
+            ) : (
+              <FarmReveal>
+                <Text style={s.sheetCopy}>All farm tasks are complete.</Text>
+              </FarmReveal>
+            )}
+            <FarmButton
+              title="Open My Farm"
+              onPress={() => {
+                closeSheet();
+                router.navigate(farmRoute);
+              }}
+            />
+          </>
+        )}
         {sheet === "features" && (
           <>
             <View style={workspaceStyles.list}>
@@ -227,7 +331,7 @@ export function DashboardScreen() {
             <FarmButton
               title="See all farm services"
               onPress={() => {
-                setSheet(null);
+                closeSheet();
                 router.navigate("/(tabs)/services");
               }}
             />
@@ -236,52 +340,77 @@ export function DashboardScreen() {
         {sheet === "market" && (
           <>
             <Text style={s.sheetCopy}>
-              Sample prices and percentage changes per tonne.
+              Illustrative prices and percentage changes per tonne.
             </Text>
-            <View style={workspaceStyles.list}>
-              {marketPrices.map((item, index) => (
-                <View
-                  key={item.crop}
-                  style={[s.marketRow, index > 0 && s.divider]}
-                >
-                  <Image
-                    source={item.image}
-                    contentFit="cover"
-                    accessible={false}
-                    style={s.cropPhoto}
-                  />
-                  <Text style={[s.rowTitle, s.marketCopy]}>{item.crop}</Text>
-                  <View style={s.marketAmount}>
-                    <Text style={s.marketPrice}>
-                      {formatRupees(item.price)}
-                    </Text>
-                    <Text style={s.marketChange}>↑ {item.change}%</Text>
-                  </View>
-                </View>
-              ))}
-            </View>
+            <PriceRows items={marketPrices} />
             <FarmButton
               title="Open Marketplace"
               onPress={() => {
-                setSheet(null);
+                closeSheet();
                 router.navigate(marketRoute);
               }}
             />
           </>
         )}
+        {sheet === "guide" &&
+          (guide ? (
+            <FarmReveal key={guide.id} style={s.guideDetail}>
+              <Text style={s.sheetCopy}>{guide.description}</Text>
+              {guide.steps.map((step, index) => (
+                <View key={step} style={s.guideStep}>
+                  <Text style={s.stepNumber}>{index + 1}</Text>
+                  <Text style={[s.sheetCopy, s.stepCopy]}>{step}</Text>
+                </View>
+              ))}
+              <FarmButton
+                title={guide.action}
+                onPress={() => {
+                  closeSheet();
+                  router.navigate(guide.href);
+                }}
+              />
+              <FarmPressable
+                accessibilityRole="button"
+                onPress={() => setGuide(null)}
+                style={s.listAction}
+              >
+                <FarmIcon name="back" size={16} color={c.forest} />
+                <Text style={s.listActionLabel}>All field guides</Text>
+              </FarmPressable>
+            </FarmReveal>
+          ) : (
+            <FarmReveal key="guide-index" style={workspaceStyles.list}>
+              {fieldGuides.map((item, index) => (
+                <WorkspaceAction
+                  key={item.id}
+                  icon={
+                    item.id === "field-walk"
+                      ? "leaf"
+                      : item.id === "harvest"
+                        ? "market"
+                        : "services"
+                  }
+                  title={item.title}
+                  detail={item.description}
+                  divider={index > 0}
+                  onPress={() => setGuide(item)}
+                />
+              ))}
+            </FarmReveal>
+          ))}
         {detail && <Text style={s.sheetCopy}>{detail.message}</Text>}
         {sheet === "weather" && (
-          <View style={workspaceStyles.list}>
-            <View style={s.weatherDetail}>
+          <View style={s.dailyBoard}>
+            <View style={s.dailyRow}>
               <FarmIcon name="sun" size={21} color={c.forest} />
-              <View style={s.weatherCopy}>
+              <View style={s.rowCopy}>
                 <Text style={s.rowTitle}>Today · 28°</Text>
                 <Text style={s.rowMeta}>Mostly sunny</Text>
               </View>
             </View>
-            <View style={[s.weatherDetail, s.divider]}>
+            <View style={[s.dailyRow, s.divider]}>
               <FarmIcon name="forecast" size={21} color={c.forest} />
-              <View style={s.weatherCopy}>
+              <View style={s.rowCopy}>
                 <Text style={s.rowTitle}>Tomorrow · 27° / 34°</Text>
               </View>
             </View>
@@ -291,7 +420,7 @@ export function DashboardScreen() {
           <FarmButton
             title={detail.action}
             onPress={() => {
-              setSheet(null);
+              closeSheet();
               router.navigate(detail.href);
             }}
           />
@@ -302,126 +431,166 @@ export function DashboardScreen() {
 }
 
 const s = StyleSheet.create({
-  overview: {
-    backgroundColor: c.forest,
-    borderRadius: 12,
-    padding: 6,
-    gap: 6,
-  },
-  overviewMain: {
-    flexDirection: "row",
-    alignItems: "stretch",
-    padding: 8,
-    gap: 8,
-  },
-  overviewCopy: {
-    flex: 1,
-    alignItems: "flex-start",
-    gap: 3,
-    paddingVertical: 2,
-  },
-  overviewTitle: { color: c.paper, fontSize: 13, fontWeight: "600" },
-  overviewStatus: {
-    color: c.white,
-    fontSize: 24,
-    fontWeight: "700",
-    letterSpacing: -0.55,
-  },
-  overviewAction: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    borderRadius: 8,
-    backgroundColor: c.lime,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    marginTop: 4,
-    maxWidth: "100%",
-    gap: 6,
-  },
-  overviewActionLabel: {
+  hero: { backgroundColor: c.forest, borderRadius: 26, overflow: "hidden" },
+  heroPhoto: { width: "100%", aspectRatio: 2.5, backgroundColor: c.sage },
+  heroCopy: { alignItems: "flex-start", padding: 20, paddingTop: 16, gap: 8 },
+  location: { flexDirection: "row", alignItems: "center", gap: 6 },
+  locationLabel: {
+    color: c.lime,
+    fontSize: 12,
+    fontWeight: "600",
+    letterSpacing: 0.5,
     flexShrink: 1,
-    color: c.forest,
-    fontSize: 13,
-    fontWeight: "700",
   },
-  overviewPhoto: { width: "31%", borderRadius: 13, backgroundColor: c.ink },
-  weather: {
+  heroTitle: {
+    color: c.white,
+    fontFamily: farmSerif,
+    fontSize: 37,
+    letterSpacing: -1.2,
+  },
+  heroBody: { color: "#EDF0D8", fontSize: 14, lineHeight: 21, maxWidth: 345 },
+  heroAction: {
+    minHeight: 44,
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    minHeight: 50,
-    borderRadius: 10,
-    paddingHorizontal: 7,
-    paddingVertical: 5,
-    backgroundColor: c.sage,
+    gap: 9,
+    marginTop: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 11,
+    backgroundColor: c.lime,
+    maxWidth: "100%",
   },
-  weatherIcon: {
-    width: 35,
-    height: 35,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
+  heroActionLabel: {
+    color: c.forest,
+    fontSize: 14,
+    fontWeight: "700",
+    flexShrink: 1,
+  },
+  section: { gap: 9 },
+  dailyBoard: {
     backgroundColor: c.white,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: c.line,
+    paddingHorizontal: 12,
   },
-  weatherCopy: { flex: 1, gap: 2 },
-  weatherValue: { fontSize: 20, fontWeight: "700", color: c.forest },
-  weatherDetail: {
-    minHeight: 48,
-    paddingVertical: 6,
+  dailyRow: {
+    minHeight: 67,
+    paddingVertical: 9,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
   },
-  section: { gap: 3 },
-  shortcutGrid: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  shortcut: {
-    flexDirection: "row",
-    flexBasis: "46%",
-    flexGrow: 1,
-    alignItems: "center",
-    gap: 7,
-    minHeight: 52,
-    padding: 6,
-    backgroundColor: c.white,
-    borderWidth: 1,
-    borderColor: c.line,
-    borderRadius: 15,
-  },
-  shortcutFull: { flexBasis: "100%" },
-  shortcutIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 11,
+  dailyIcon: {
+    width: 39,
+    height: 39,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
+    backgroundColor: c.sage,
   },
-  shortcutLabel: { flex: 1, color: c.ink, fontSize: 13, fontWeight: "600" },
-  marketRow: {
-    minHeight: 54,
+  weatherIcon: { backgroundColor: c.peach },
+  weatherValue: { color: c.forest, fontFamily: farmSerif, fontSize: 25 },
+  rowCopy: { flex: 1, gap: 3 },
+  rowTitle: { color: c.ink, fontSize: 15, fontWeight: "700" },
+  rowMeta: { color: c.muted, fontSize: 13, lineHeight: 18 },
+  shortcutGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  shortcut: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    paddingVertical: 5,
+    flexBasis: "46%",
+    flexGrow: 1,
+    gap: 9,
+    minHeight: 53,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 14,
+  },
+  shortcutFull: { flexBasis: "100%" },
+  shortcutLabel: { flex: 1, color: c.ink, fontSize: 14, fontWeight: "700" },
+  priceBoard: {
+    backgroundColor: c.white,
+    borderColor: c.line,
+    borderWidth: 1,
+    borderRadius: 18,
+    paddingHorizontal: 12,
+  },
+  marketRow: {
+    minHeight: 68,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingVertical: 9,
   },
   divider: { borderTopWidth: 1, borderColor: c.line },
   cropPhoto: {
-    width: 47,
-    height: 43,
+    width: 46,
+    height: 46,
     borderRadius: 10,
     backgroundColor: c.sage,
   },
-  marketCopy: { flex: 1, gap: 2 },
-  rowTitle: { color: c.ink, fontSize: 14, fontWeight: "700" },
-  rowMeta: { color: c.forest, fontSize: 12 },
-  marketAmount: { alignItems: "flex-end", maxWidth: "42%", gap: 2 },
+  marketAmount: { alignItems: "flex-end", maxWidth: "45%", gap: 3 },
   marketPrice: {
     color: c.ink,
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: "700",
     textAlign: "right",
     fontVariant: ["tabular-nums"],
   },
-  marketChange: { color: c.forest, fontSize: 12, fontWeight: "600" },
-  sheetCopy: { color: c.ink, fontSize: 14, lineHeight: 21 },
+  marketChange: { color: c.forest, fontSize: 13, fontWeight: "600" },
+  listAction: {
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 12,
+    gap: 9,
+    borderRadius: 12,
+    backgroundColor: c.sage,
+  },
+  listActionLabel: {
+    flex: 1,
+    color: c.forest,
+    fontSize: 14,
+    fontWeight: "700",
+    paddingVertical: 8,
+  },
+  guide: { borderRadius: 20, overflow: "hidden", backgroundColor: c.peach },
+  guidePhoto: { aspectRatio: 3.3, width: "100%", backgroundColor: c.sage },
+  guideCopy: { padding: 17, gap: 6 },
+  guideTitle: {
+    color: c.ink,
+    fontFamily: farmSerif,
+    fontSize: 25,
+    letterSpacing: -0.4,
+  },
+  guideBody: { color: c.ink, fontSize: 14, lineHeight: 20 },
+  guideLink: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 4,
+  },
+  guideLinkLabel: {
+    color: c.forest,
+    fontSize: 14,
+    fontWeight: "700",
+    flexShrink: 1,
+  },
+  guideDetail: { gap: 12 },
+  guideStep: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
+  stepNumber: {
+    minWidth: 32,
+    minHeight: 32,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    textAlign: "center",
+    borderRadius: 8,
+    backgroundColor: c.sage,
+    color: c.forest,
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  stepCopy: { flex: 1 },
+  sheetCopy: { color: c.ink, fontSize: 15, lineHeight: 22 },
 });

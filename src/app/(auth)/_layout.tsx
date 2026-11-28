@@ -1,11 +1,15 @@
 import { Stack } from "expo-router";
 
+import { useFarmReducedMotion } from "@/features/dashboard/components/FarmMotion";
+
 export default function AuthLayout() {
+  const reduced = useFarmReducedMotion();
   return (
     <Stack
       screenOptions={{
         headerShown: false,
-        animation: "fade",
+        animation: reduced ? "none" : "fade",
+        animationDuration: 330,
         contentStyle: { backgroundColor: "#081C17" },
       }}
     >
