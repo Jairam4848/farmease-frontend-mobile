@@ -25,9 +25,9 @@ const tabs: { route: string; label: string; icon: FarmIconName }[] = [
   { route: "profile", label: "You", icon: "user" },
 ];
 
-const DOCK_PADDING = 5;
+const DOCK_PADDING = 4;
 const DOCK_BORDER = 1;
-export const farmTabBarHeight = 64;
+export const farmTabBarHeight = 54;
 
 export function FarmTabBar({ state, navigation, descriptors }: TabBarProps) {
   const insets = useSafeAreaInsets();
@@ -116,8 +116,8 @@ export function FarmTabBar({ state, navigation, descriptors }: TabBarProps) {
             >
               <FarmIcon
                 name={item.icon}
-                color={selected ? c.lime : "#EAF0DF"}
-                size={21}
+                color={selected ? c.forest : c.ink}
+                size={17}
               />
               <Text style={[s.label, selected && s.selectedLabel]}>
                 {item.label}
@@ -145,37 +145,38 @@ const s = StyleSheet.create({
     position: "relative",
     padding: DOCK_PADDING,
     borderWidth: DOCK_BORDER,
-    borderColor: "#3C5342",
-    borderRadius: 24,
-    backgroundColor: c.forest,
+    borderColor: "rgba(255, 255, 255, 0.65)",
+    borderRadius: 16,
+    backgroundColor: "rgba(237, 239, 240, 0.69)",
     width: "100%",
-    maxWidth: 512,
     alignSelf: "center",
-    boxShadow: "0 10px 32px rgba(26, 43, 28, 0.24)",
+    boxShadow: "0 5px 18px rgba(26, 43, 28, 0.14)",
   },
   selection: {
     position: "absolute",
     left: DOCK_PADDING,
     top: DOCK_PADDING,
     bottom: DOCK_PADDING,
-    borderRadius: 19,
-    backgroundColor: "#415A3C",
+    borderRadius: 12,
+    backgroundColor: c.lime,
+    borderWidth: 1,
+    borderColor: "#A3B36B",
   },
   tab: {
     flex: 1,
     minHeight: farmTabBarHeight - 2 * (DOCK_PADDING + DOCK_BORDER),
-    borderRadius: 19,
+    borderRadius: 16,
     alignItems: "center",
     justifyContent: "center",
-    gap: 3,
-    paddingVertical: 5,
+    gap: 2,
+    paddingVertical: 3,
   },
-  pressed: { opacity: 0.6 },
+  pressed: { opacity: 0.82 },
   label: {
-    color: "#EAF0DF",
+    color: c.ink,
     fontSize: 11,
     fontWeight: "600",
     textAlign: "center",
   },
-  selectedLabel: { color: c.lime, fontWeight: "700" },
+  selectedLabel: { color: c.forest, fontWeight: "800" },
 });
