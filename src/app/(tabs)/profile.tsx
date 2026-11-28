@@ -1,1 +1,1 @@
-export { ProfileScreen as default } from "@/features/dashboard/screens/ProfileScreen";
+export { ProfileScreen as default } from "@/features/profile/screens/ProfileScreen";

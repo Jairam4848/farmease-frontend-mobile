@@ -35,6 +35,24 @@ const paths = {
   chevron: '<path d="m9 5 7 7-7 7"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
   filters: '<path d="M3 6h7m4 0h7M3 12h12m4 0h2M3 18h4m4 0h10"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="9" cy="18" r="2"/>',
+  settings:
+    '<path d="m10 3-.6 2.3-1.6.9L5.5 5.6l-2 3.5 1.7 1.7v2.4l-1.7 1.7 2 3.5 2.3-.6 1.6.9L10 21h4l.6-2.3 1.6-.9 2.3.6 2-3.5-1.7-1.7v-2.4l1.7-1.7-2-3.5-2.3.6-1.6-.9L14 3Z"/><circle cx="12" cy="12" r="3"/>',
+  camera:
+    '<path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/>',
+  wallet:
+    '<path d="M3 7V6a2 2 0 0 1 2-2h13M4 7h15a2 2 0 0 1 2 2v2m0 5v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a1 1 0 0 1 1-1Z"/><path d="M17 11h5v5h-5a2.5 2.5 0 0 1 0-5Z"/>',
+  landmark:
+    '<path d="m3 8 9-5 9 5v2H3ZM6 10v7m6-7v7m6-7v7M3 17h18m-19 4h20"/>',
+  headset:
+    '<path d="M4 13v-2a8 8 0 1 1 16 0v2m0 3v2a3 3 0 0 1-3 3h-5"/><rect x="3" y="11" width="4" height="7" rx="2"/><rect x="17" y="11" width="4" height="7" rx="2"/>',
+  gift:
+    '<path d="M3 8h18v5H3Zm2 5v8h14v-8M12 8v13m0-13C8 8 5 7 5 5a2 2 0 0 1 2-2c3 0 5 5 5 5Zm0 0c4 0 7-1 7-3a2 2 0 0 0-2-2c-3 0-5 5-5 5Z"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
+  logout: '<path d="M11 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6m3-12 5 4-5 4M8 12h11"/>',
+  coins:
+    '<ellipse cx="10" cy="6" rx="6" ry="3"/><path d="M4 6v4c0 1.7 2.7 3 6 3m-6-3v4c0 1.7 2.7 3 6 3"/><circle cx="16" cy="16" r="5"/>',
+  clipboard:
+    '<path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2m-8 9 3 3 5-6"/><rect x="8" y="2" width="8" height="5" rx="1"/>',
 } as const;
 
 export type FarmIconName = keyof typeof paths;
