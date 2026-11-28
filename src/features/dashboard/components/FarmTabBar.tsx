@@ -25,9 +25,9 @@ const tabs: { route: string; label: string; icon: FarmIconName }[] = [
   { route: "profile", label: "You", icon: "user" },
 ];
 
-const DOCK_PADDING = 4;
+const DOCK_PADDING = 3;
 const DOCK_BORDER = 1;
-export const farmTabBarHeight = 54;
+export const farmTabBarHeight = 52;
 
 export function FarmTabBar({ state, navigation, descriptors }: TabBarProps) {
   const insets = useSafeAreaInsets();
@@ -145,7 +145,7 @@ const s = StyleSheet.create({
     position: "relative",
     padding: DOCK_PADDING,
     borderWidth: DOCK_BORDER,
-    borderColor: "rgba(113, 122, 132, 0.28)",
+    borderColor: "#FFFFFF",
     borderRadius: 30,
     backgroundColor: "rgba(211, 216, 221, 0.64)",
     width: "100%",
@@ -157,19 +157,19 @@ const s = StyleSheet.create({
     left: DOCK_PADDING,
     top: DOCK_PADDING,
     bottom: DOCK_PADDING,
-    borderRadius: 30,
+    borderRadius: 40,
     backgroundColor: c.lime,
-    borderWidth: 1,
-    borderColor: "#A3B36B",
+    // borderWidth: StyleSheet.hairlineWidth,
+    // borderColor: "#A3B36B",
   },
   tab: {
     flex: 1,
-    minHeight: farmTabBarHeight - 2 * (DOCK_PADDING + DOCK_BORDER),
+    // minHeight: farmTabBarHeight - 2 * (DOCK_PADDING + DOCK_BORDER),
     borderRadius: 30,
     alignItems: "center",
     justifyContent: "center",
     gap: 2,
-    paddingVertical: 3,
+    paddingVertical: 6,
   },
   pressed: { opacity: 0.82 },
   label: {
@@ -178,5 +178,5 @@ const s = StyleSheet.create({
     fontWeight: "600",
     textAlign: "center",
   },
-  selectedLabel: { color: c.forest, fontWeight: "800" },
+  selectedLabel: { color: c.forest, fontWeight: "700" },
 });
