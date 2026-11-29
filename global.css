@@ -7,7 +7,7 @@
   backdrop-filter: blur(4px);
 }
 
-/* AuthField supplies a focus ring around the complete field, including icons. */
+/* Field wrappers supply the focus treatment for their inputs and adornments. */
 input[id^="farmease-auth-input-"],
 textarea[id^="farmease-auth-input-"] {
   outline: none !important;

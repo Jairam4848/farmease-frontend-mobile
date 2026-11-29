@@ -1,5 +1,5 @@
 import { Redirect, router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Keyboard, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { FarmIcon } from "@/features/dashboard/components/FarmIcon";
@@ -18,6 +18,7 @@ import {
 } from "../components/PhoneAuthUI";
 
 export function OtpScreen() {
+  const fieldId = useId();
   const { account, busy, challenge, verifyCode, resendCode, cancelCode } =
     useOnboardingFlow();
   const [code, setCode] = useState("");
@@ -116,9 +117,11 @@ export function OtpScreen() {
             ]}
           >
             <TextInput
+              nativeID={`farmease-auth-input-${fieldId}`}
               accessibilityLabel="Six-digit code"
               keyboardType="number-pad"
               inputMode="numeric"
+              underlineColorAndroid="transparent"
               returnKeyType="go"
               autoComplete="off"
               autoCorrect={false}

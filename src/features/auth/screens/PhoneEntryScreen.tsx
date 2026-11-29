@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Keyboard, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { FarmReveal } from "@/features/dashboard/components/FarmMotion";
@@ -19,6 +19,7 @@ import {
 
 export function PhoneEntryScreen({ mode }: { mode: "login" | "register" }) {
   const { requestCode, busy } = useOnboardingFlow();
+  const fieldId = useId();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [contactErrors, setContactErrors] =
@@ -125,12 +126,14 @@ export function PhoneEntryScreen({ mode }: { mode: "login" | "register" }) {
             </Text>
             <TextInput
               ref={phoneInput}
+              nativeID={`farmease-auth-input-${fieldId}`}
               editable={!busy}
               accessibilityLabel="Mobile number"
               accessibilityHint="Enter your ten-digit Indian mobile number"
               autoComplete="tel-national"
               inputMode="tel"
               keyboardType="phone-pad"
+              underlineColorAndroid="transparent"
               returnKeyType="go"
               style={ui.input}
               placeholder="Enter 10 digits"

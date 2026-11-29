@@ -44,7 +44,8 @@ export const marketStyles = StyleSheet.create({
     justifyContent: "center",
   },
   filterButton: {
-    ...inputStyles.frame,
+    borderRadius: inputStyles.frame.borderRadius,
+    borderWidth: 1,
     minHeight: 44,
     paddingHorizontal: 12,
     flexDirection: "row",
