@@ -64,11 +64,11 @@ function SamplePriceRow({ item }: { item: (typeof marketPrices)[number] }) {
         contentFit="cover"
         accessible={false}
       />
-      <View style={s.flexCopy}>
-        <Text style={s.listingName}>{item.crop}</Text>
-        <Text style={s.meta}>{formatRupees(item.price)} / tonne</Text>
+      <Text style={[s.listingName, s.sampleCrop]}>{item.crop}</Text>
+      <View style={s.sampleQuote}>
+        <Text style={s.sampleAmount}>{formatRupees(item.price)}</Text>
+        <Text style={s.change}>+{item.change}%</Text>
       </View>
-      <Text style={s.change}>+{item.change}%</Text>
     </>
   );
 }
@@ -154,16 +154,17 @@ export function MarketPricesPanel({ stackedTrend }: { stackedTrend: boolean }) {
   return (
     <>
       <MarketTrend stacked={stackedTrend} />
-      <DemoNote>
-        These illustrations use sample prices and changes. The crops below are
-        priced per tonne.
-      </DemoNote>
-      <View style={workspaceStyles.list}>
-        {marketPrices.map((item, index) => (
-          <View key={item.crop} style={[s.sampleRow, index > 0 && s.divider]}>
-            <SamplePriceRow item={item} />
-          </View>
-        ))}
+      <View style={s.section}>
+        <Text accessibilityRole="header" style={s.listingName}>
+          Sample crop prices per tonne
+        </Text>
+        <View style={workspaceStyles.list}>
+          {marketPrices.map((item, index) => (
+            <View key={item.crop} style={[s.sampleRow, index > 0 && s.divider]}>
+              <SamplePriceRow item={item} />
+            </View>
+          ))}
+        </View>
       </View>
     </>
   );
@@ -182,8 +183,7 @@ export function MarketShortlist({
     return (
       <>
         <DemoNote>
-          Open a listing and save it here to compare quantities and asking
-          prices.
+          Save a produce listing to compare quantities and asking prices here.
         </DemoNote>
         <FarmButton title="Browse produce" onPress={onBrowse} />
       </>

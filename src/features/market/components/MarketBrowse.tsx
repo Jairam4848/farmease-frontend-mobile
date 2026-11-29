@@ -1,96 +1,112 @@
 ﻿import { Image } from "expo-image";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
-import {
-  FarmIcon,
-  type FarmIconName,
-} from "@/features/dashboard/components/FarmIcon";
+import { FarmIcon } from "@/features/dashboard/components/FarmIcon";
 import { FarmPressable } from "@/features/dashboard/components/FarmMotion";
 import { farmColors as c, farmSerif } from "@/features/dashboard/theme";
 
-import { illustratedCategories, marketSellerPhoto } from "../market-content";
-import { categoryGap } from "../market-styles";
+import { marketCoverPhoto } from "../market-content";
+import { marketColors as m } from "../market-styles";
+
+export function MarketMasthead({
+  inventoryCount,
+  savedCount,
+  compact,
+  onCreate,
+  onShortlist,
+}: {
+  inventoryCount: number;
+  savedCount: number;
+  compact: boolean;
+  onCreate: () => void;
+  onShortlist: () => void;
+}) {
+  return (
+    <View style={s.masthead}>
+      <View style={s.mastheadTop}>
+        <View style={s.mastheadCopy}>
+          <Text accessibilityRole="header" style={s.mastheadTitle}>
+            Produce market
+          </Text>
+          <Text style={s.mastheadSubtitle}>
+            {inventoryCount} demo{" "}
+            {inventoryCount === 1 ? "listing" : "listings"}
+          </Text>
+        </View>
+        {!compact && (
+          <Image
+            source={marketCoverPhoto}
+            contentFit="fill"
+            contentPosition={{ left: "50%", top: "87%" }}
+            style={s.cover}
+            accessible={false}
+          />
+        )}
+      </View>
+      <View style={s.mastheadActions}>
+        <FarmPressable
+          accessibilityRole="button"
+          onPress={onCreate}
+          style={s.create}
+        >
+          <FarmIcon name="plus" size={17} color={m.ink} />
+          <Text style={s.createLabel}>List produce</Text>
+        </FarmPressable>
+        <FarmPressable
+          accessibilityRole="button"
+          accessibilityLabel={`Produce shortlist, ${savedCount} saved`}
+          onPress={onShortlist}
+          style={s.shortlist}
+        >
+          <FarmIcon name="bookmark" size={17} color={m.marigold} />
+          <Text style={s.shortlistLabel}>Shortlist</Text>
+          <Text style={s.count}>{savedCount}</Text>
+        </FarmPressable>
+      </View>
+    </View>
+  );
+}
 
 export function MarketSectionHeading({
   title,
-  icon,
+  detail,
   action,
   onAction,
 }: {
   title: string;
-  icon: FarmIconName;
-  action?: string;
-  onAction?: () => void;
+  detail?: string;
+  action: string;
+  onAction: () => void;
 }) {
   return (
     <View style={s.heading}>
       <View style={s.headingCopy}>
-        <FarmIcon name={icon} size={18} color={c.clay} />
         <Text accessibilityRole="header" style={s.headingTitle}>
           {title}
         </Text>
+        {detail && <Text style={s.headingDetail}>{detail}</Text>}
       </View>
-      {action && onAction && (
-        <FarmPressable
-          accessibilityRole="button"
-          accessibilityLabel={`${action}, ${title}`}
-          onPress={onAction}
-          style={s.headingAction}
-        >
-          <Text style={s.headingActionLabel}>{action}</Text>
-          <FarmIcon name="forward" size={15} color={c.forest} />
-        </FarmPressable>
-      )}
+      <FarmPressable
+        accessibilityRole="button"
+        accessibilityLabel={`${action}, ${title}`}
+        onPress={onAction}
+        style={s.headingAction}
+      >
+        <Text style={s.headingActionLabel}>{action}</Text>
+        <FarmIcon name="forward" size={16} color={m.ink} />
+      </FarmPressable>
     </View>
   );
 }
 
-export function SellerBanner({
-  expanded,
-  onCreate,
-}: {
-  expanded: boolean;
-  onCreate: () => void;
-}) {
-  return (
-    <View style={[s.banner, expanded && s.bannerStacked]}>
-      <View style={s.bannerCopy}>
-        <Text accessibilityRole="header" style={s.bannerTitle}>
-          Sell your harvest
-        </Text>
-        <Text style={s.bannerDetail}>
-          Share what you grow and set your asking price.
-        </Text>
-        <FarmPressable
-          accessibilityRole="button"
-          onPress={onCreate}
-          style={s.sellAction}
-        >
-          <FarmIcon name="plus" size={17} color={c.forest} />
-          <Text style={s.sellLabel}>List produce</Text>
-        </FarmPressable>
-      </View>
-      <Image
-        source={marketSellerPhoto}
-        contentFit="cover"
-        contentPosition={expanded ? "right" : { right: "12%", top: "35%" }}
-        accessible={false}
-        style={expanded ? s.stackedPhoto : s.bannerPhoto}
-      />
-    </View>
-  );
-}
-
-export function MarketCategoryTiles({
-  width,
+export function MarketCategoryRail({
+  categories,
   selected,
   onSelect,
-  onMore,
 }: {
-  width: number;
+  categories: readonly string[];
   selected: string;
   onSelect: (category: string) => void;
-  onMore: () => void;
 }) {
   return (
     <ScrollView
@@ -99,43 +115,22 @@ export function MarketCategoryTiles({
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={s.categoryTrack}
     >
-      {illustratedCategories.map(({ name, photo, tone }) => {
+      {categories.map((name) => {
         const active = name === selected;
         return (
           <FarmPressable
             key={name}
             accessibilityRole="button"
-            aria-pressed={active}
+            accessibilityState={{ selected: active }}
             onPress={() => onSelect(name)}
-            style={[
-              s.category,
-              { width, backgroundColor: tone },
-              active && s.categorySelected,
-            ]}
+            style={[s.category, active && s.categorySelected]}
           >
-            <Image
-              source={photo}
-              contentFit="cover"
-              accessible={false}
-              style={s.categoryPhoto}
-            />
             <Text style={[s.categoryLabel, active && s.categoryLabelSelected]}>
               {name}
             </Text>
           </FarmPressable>
         );
       })}
-      <FarmPressable
-        accessibilityRole="button"
-        accessibilityLabel="More categories"
-        onPress={onMore}
-        style={[s.category, { width, backgroundColor: c.peach }]}
-      >
-        <View style={s.moreIcon}>
-          <FarmIcon name="services" color={c.clay} size={25} />
-        </View>
-        <Text style={s.categoryLabel}>More</Text>
-      </FarmPressable>
     </ScrollView>
   );
 }
@@ -148,133 +143,166 @@ export function MarketTransport({ onPress }: { onPress: () => void }) {
       style={s.transport}
     >
       <View style={s.transportIcon}>
-        <FarmIcon name="truck" size={24} color={c.clay} />
+        <FarmIcon name="truck" size={23} color={m.ink} />
       </View>
       <View style={s.transportCopy}>
-        <Text style={s.transportTitle}>Move your produce</Text>
-        <Text style={s.transportMeta}>
-          Plan a pickup with a demo transport enquiry.
-        </Text>
+        <Text style={s.transportTitle}>Arrange a pickup</Text>
+        <Text style={s.transportMeta}>Plan transport for a produce lot.</Text>
       </View>
-      <FarmIcon name="forward" size={18} color={c.clay} />
+      <FarmIcon name="forward" size={18} color={m.ink} />
     </FarmPressable>
   );
 }
 
 const s = StyleSheet.create({
-  heading: {
-    flexDirection: "row",
+  masthead: {
+    backgroundColor: m.ink,
+    borderRadius: 12,
+    padding: 13,
     gap: 8,
-    alignItems: "center",
-    justifyContent: "space-between",
   },
-  headingCopy: { flex: 1, flexDirection: "row", alignItems: "center", gap: 9 },
-  headingTitle: {
-    flexShrink: 1,
+  mastheadTop: {
+    flexDirection: "row",
+    alignItems: "stretch",
+    gap: 9,
+  },
+  mastheadCopy: {
+    flex: 1,
+    minWidth: 0,
+    justifyContent: "center",
+    paddingLeft: 2,
+  },
+  mastheadTitle: {
+    color: m.cream,
     fontFamily: farmSerif,
-    fontSize: 24,
-    color: c.ink,
+    fontSize: 28,
+    lineHeight: 39,
+    letterSpacing: -1.0,
   },
-  headingAction: {
-    minHeight: 44,
-    maxWidth: "46%",
+  mastheadSubtitle: {
+    color: "#D4E2C8",
+    fontSize: 14,
+    fontWeight: "400",
+    fontVariant: ["tabular-nums"],
+  },
+  cover: {
+    width: "37%",
+    minHeight: 60,
+    borderRadius: 10,
+    backgroundColor: "#314D46",
+  },
+  mastheadActions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    borderTopWidth: 1,
+    borderColor: "#39524D",
+    paddingTop: 9,
+  },
+  create: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
+    maxWidth: "100%",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 6,
+    backgroundColor: m.marigold,
+  },
+  createLabel: { flexShrink: 1, color: m.ink, fontSize: 14, fontWeight: "600" },
+  shortlist: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    maxWidth: "100%",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderColor: "#59726A",
+    borderWidth: 1,
+    borderRadius: 6,
+  },
+  shortlistLabel: {
+    color: m.cream,
+    fontSize: 14,
+    fontWeight: "600",
+    flexShrink: 1,
+  },
+  count: {
+    minWidth: 23,
+    color: m.cream,
+    backgroundColor: "#35554C",
+    borderRadius: 5,
+    textAlign: "center",
+    paddingVertical: 2,
+    paddingHorizontal: 4,
+    fontSize: 12,
+    fontWeight: "700",
+    fontVariant: ["tabular-nums"],
+  },
+  heading: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    justifyContent: "space-between",
+  },
+  headingCopy: { flex: 1, gap: 1 },
+  headingTitle: {
+    fontFamily: farmSerif,
+    fontSize: 27,
+    letterSpacing: -0.65,
+    color: m.ink,
+  },
+  headingDetail: { color: c.muted, fontSize: 12 },
+  headingAction: {
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    maxWidth: "48%",
   },
   headingActionLabel: {
     flexShrink: 1,
     fontSize: 13,
     fontWeight: "700",
-    color: c.forest,
+    color: m.ink,
   },
-  banner: {
-    minHeight: 232,
-    flexDirection: "row",
-    overflow: "hidden",
-    borderRadius: 22,
-    borderTopRightRadius: 56,
-    backgroundColor: "#763C28",
-  },
-  bannerStacked: { flexDirection: "column-reverse", borderTopRightRadius: 30 },
-  bannerCopy: {
-    flex: 1,
-    minWidth: 0,
-    padding: 17,
-    alignItems: "flex-start",
-    justifyContent: "center",
-    gap: 9,
-  },
-  bannerPhoto: { width: "44%", alignSelf: "stretch", backgroundColor: c.clay },
-  stackedPhoto: { width: "100%", height: 140, backgroundColor: c.clay },
-  bannerTitle: {
-    color: "#FFF6E2",
-    fontFamily: farmSerif,
-    fontSize: 36,
-    letterSpacing: -1.2,
-  },
-  bannerDetail: { color: "#FFEDD7", fontSize: 14, lineHeight: 20 },
-  sellAction: {
-    minHeight: 46,
-    flexDirection: "row",
-    alignItems: "center",
+  categoryTrack: {
     gap: 7,
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-    borderRadius: 12,
-    backgroundColor: "#F7DFAB",
-  },
-  sellLabel: {
-    flexShrink: 1,
-    color: c.forest,
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  categoryTrack: { gap: categoryGap, paddingVertical: 3 },
-  category: {
-    minHeight: 104,
-    padding: 4,
-    paddingBottom: 8,
-    gap: 6,
-    borderRadius: 14,
     alignItems: "center",
-    justifyContent: "space-between",
+    paddingVertical: 2,
+    paddingRight: 3,
+  },
+  category: {
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 9,
+    backgroundColor: c.white,
     borderWidth: 1,
     borderColor: c.line,
   },
-  categorySelected: { borderColor: c.forest, backgroundColor: c.forest },
-  categoryPhoto: {
-    width: "100%",
-    height: 63,
-    borderRadius: 10,
-    backgroundColor: c.white,
-  },
-  categoryLabel: {
-    color: c.ink,
-    textAlign: "center",
-    fontSize: 13,
-    fontWeight: "700",
-  },
-  categoryLabelSelected: { color: c.white },
-  moreIcon: { height: 63, alignItems: "center", justifyContent: "center" },
+  categorySelected: { backgroundColor: m.ink, borderColor: m.ink },
+  categoryLabel: { color: m.ink, fontSize: 14, fontWeight: "600" },
+  categoryLabelSelected: { color: m.cream, fontWeight: "700" },
   transport: {
+    minHeight: 63,
     flexDirection: "row",
     alignItems: "center",
-    gap: 13,
-    padding: 15,
-    minHeight: 68,
-    borderRadius: 16,
-    backgroundColor: c.peach,
+    gap: 10,
+    padding: 12,
+    borderRadius: 13,
+    backgroundColor: m.sage,
   },
   transportIcon: {
-    width: 45,
-    height: 45,
+    width: 42,
+    height: 42,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 12,
-    backgroundColor: c.white,
+    borderRadius: 11,
+    backgroundColor: m.cream,
   },
-  transportCopy: { flex: 1, gap: 3 },
-  transportTitle: { color: c.ink, fontSize: 16, fontWeight: "700" },
-  transportMeta: { color: c.ink, fontSize: 13, lineHeight: 19 },
+  transportCopy: { flex: 1, gap: 2 },
+  transportTitle: { color: m.ink, fontSize: 16, fontWeight: "700" },
+  transportMeta: { color: m.ink, fontSize: 13, lineHeight: 18 },
 });

@@ -13,7 +13,6 @@ import {
   DashboardModal,
   DashboardPage,
   dashboardPageMaxWidth,
-  FarmButton,
 } from "@/features/dashboard/components/DashboardUI";
 import { FarmIcon } from "@/features/dashboard/components/FarmIcon";
 import {
@@ -26,10 +25,10 @@ import { serviceRoute } from "@/features/dashboard/home-content";
 import { farmColors as c, positiveNumber } from "@/features/dashboard/theme";
 
 import {
-  MarketCategoryTiles,
+  MarketCategoryRail,
+  MarketMasthead,
   MarketSectionHeading,
   MarketTransport,
-  SellerBanner,
 } from "../components/MarketBrowse";
 import { MarketListingCard } from "../components/MarketListingCard";
 import {
@@ -39,7 +38,7 @@ import {
   MarketPricesPanel,
   MarketShortlist,
 } from "../components/MarketPanels";
-import { MarketTrend } from "../components/MarketPriceTrend";
+import { MarketPriceRibbon } from "../components/MarketPriceTrend";
 import { allProduce, marketCategories } from "../market-content";
 import {
   listingGap,
@@ -121,10 +120,6 @@ export function MarketScreen() {
   const listingWidth = Math.floor(
     (pageWidth - (columns - 1) * listingGap) / columns,
   );
-  const categoryWidth = Math.max(
-    Math.ceil(84 * Math.max(1, fontScale)),
-    Math.floor(pageWidth / 5.7),
-  );
   const stackedTrend = pageWidth < 275 || fontScale > 1.32;
 
   function clearFilters() {
@@ -138,6 +133,7 @@ export function MarketScreen() {
   }
 
   function openForm() {
+    Keyboard.dismiss();
     setError(null);
     if (filter !== allProduce) setCategory(filter);
     setPanel("create");
@@ -188,11 +184,17 @@ export function MarketScreen() {
       animateEntrance={false}
       contentSpacing={marketContentSpacing}
     >
-      <FarmToolbar
-        title="Market"
-        subtitle="Produce exchange"
-        pendingCount={pendingCount}
-      />
+      <FarmToolbar title="FarmEase" pendingCount={pendingCount} />
+
+      <FarmReveal>
+        <MarketMasthead
+          inventoryCount={listings.length}
+          savedCount={savedListings.length}
+          compact={fontScale > 1.25 || pageWidth < 273}
+          onCreate={openForm}
+          onShortlist={openShortlist}
+        />
+      </FarmReveal>
 
       <View style={s.searchRow}>
         <View style={s.search}>
@@ -233,50 +235,25 @@ export function MarketScreen() {
         </FarmPressable>
       </View>
 
-      {showOverview && (
-        <FarmReveal>
-          <SellerBanner
-            expanded={fontScale > 1.22 || pageWidth < 275}
-            onCreate={openForm}
-          />
-        </FarmReveal>
-      )}
-
-      <FarmPressable
-        accessibilityRole="button"
-        accessibilityLabel={`Produce shortlist, ${savedListings.length} saved`}
-        onPress={openShortlist}
-        style={s.shortlist}
-      >
-        <FarmIcon name="market" size={19} color={c.clay} />
-        <Text style={s.shortlistLabel}>Your shortlist</Text>
-        <Text style={s.shortlistCount}>{savedListings.length} saved</Text>
-        <FarmIcon name="forward" size={16} color={c.clay} />
-      </FarmPressable>
-
-      {!searchText && (
-        <FarmReveal style={s.section}>
-          <MarketSectionHeading
-            title="Shop by category"
-            icon="market"
-            action="View all"
-            onAction={openFilters}
-          />
-          <MarketCategoryTiles
-            width={categoryWidth}
-            selected={filter}
-            onSelect={(choice) =>
-              setFilter(filter === choice ? allProduce : choice)
-            }
-            onMore={openFilters}
-          />
-        </FarmReveal>
-      )}
+      <FarmReveal delay={55}>
+        <MarketCategoryRail
+          categories={browseCategories}
+          selected={filter}
+          onSelect={(choice) => {
+            Keyboard.dismiss();
+            setFilter(filter === choice ? allProduce : choice);
+          }}
+        />
+      </FarmReveal>
 
       <View style={s.section}>
         <MarketSectionHeading
           title={showOverview ? "Featured produce" : "Produce listings"}
-          icon="cart"
+          detail={
+            hasFilters
+              ? `${visibleListings.length} ${visibleListings.length === 1 ? "match" : "matches"}${filter === allProduce ? "" : ` · ${filter}`}`
+              : undefined
+          }
           action={
             showOverview
               ? "View all"
@@ -292,11 +269,6 @@ export function MarketScreen() {
                 : () => setShowAll(false)
           }
         />
-        <Text style={s.meta}>
-          {filter === allProduce
-            ? "Demo listings · asking prices"
-            : "Demo listings · " + filter}
-        </Text>
         {notice && (
           <FarmReveal>
             <Text accessibilityLiveRegion="polite" style={s.notice}>
@@ -306,14 +278,17 @@ export function MarketScreen() {
         )}
         {displayedListings.length ? (
           <View style={s.listingGrid}>
-            {displayedListings.map((listing) => (
+            {displayedListings.map((listing, index) => (
               <FarmReveal
                 key={listing.id}
                 animateLayout
+                delay={Math.min(index, columns - 1) * 55}
                 style={{ width: listingWidth }}
               >
                 <MarketListingCard
                   listing={listing}
+                  saved={savedListingIds.includes(listing.id)}
+                  onToggleSaved={() => toggleSavedListing(listing.id)}
                   onPress={() => {
                     Keyboard.dismiss();
                     setPanel({ listingId: listing.id });
@@ -323,7 +298,7 @@ export function MarketScreen() {
             ))}
           </View>
         ) : (
-          <View style={s.empty}>
+          <FarmReveal style={s.empty}>
             <FarmIcon name="search" size={23} color={c.forest} />
             <View style={s.flexCopy}>
               <Text style={s.listingName}>
@@ -334,42 +309,23 @@ export function MarketScreen() {
                   ? "Try a different search or category."
                   : "Add produce to see it here."}
               </Text>
-              {hasFilters && (
-                <FarmPressable
-                  accessibilityRole="button"
-                  onPress={clearFilters}
-                  style={s.emptyAction}
-                >
-                  <Text style={s.emptyActionLabel}>Clear filters</Text>
-                </FarmPressable>
-              )}
             </View>
-          </View>
-        )}
-        {!showOverview && !searchText && (
-          <FarmButton title="List your produce" onPress={openForm} />
+          </FarmReveal>
         )}
       </View>
 
       {showOverview && (
-        <FarmReveal style={s.section}>
-          <MarketSectionHeading
-            title="Price watch"
-            icon="trend"
-            action="All prices"
-            onAction={() => setPanel("prices")}
-          />
-          <MarketTrend
-            stacked={stackedTrend}
-            onPress={() => setPanel("prices")}
-          />
+        <FarmReveal delay={105}>
+          <MarketPriceRibbon onPress={() => setPanel("prices")} />
         </FarmReveal>
       )}
 
       {showOverview && (
-        <MarketTransport
-          onPress={() => router.navigate(serviceRoute("Transport"))}
-        />
+        <FarmReveal delay={140}>
+          <MarketTransport
+            onPress={() => router.navigate(serviceRoute("Transport"))}
+          />
+        </FarmReveal>
       )}
 
       <DashboardModal

@@ -4,38 +4,25 @@ import { farmColors as c } from "@/features/dashboard/theme";
 
 export const marketContentSpacing = {
   horizontalPadding: 18,
-  topPadding: 16,
-  sectionGap: 22,
+  topPadding: 12,
+  sectionGap: 13,
 };
 
-export const listingGap = 12;
-export const categoryGap = 9;
+export const listingGap = 10;
+
+export const marketColors = {
+  ink: "#142D2A",
+  cream: "#FFFCF3",
+  marigold: "#F4C867",
+  sage: "#E7EDD9",
+};
 
 export const marketStyles = StyleSheet.create({
   section: { gap: 9 },
-  shortlist: {
-    minHeight: 54,
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: 9,
-    paddingHorizontal: 13,
-    paddingVertical: 9,
-    backgroundColor: c.peach,
-    borderRadius: 14,
-  },
-  shortlistLabel: {
-    flex: 1,
-    minWidth: 90,
-    color: c.ink,
-    fontWeight: "700",
-    fontSize: 15,
-  },
-  shortlistCount: { color: c.ink, fontSize: 13, fontVariant: ["tabular-nums"] },
   searchRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   search: {
     flex: 1,
-    minHeight: 48,
+    minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
     gap: 9,
@@ -43,12 +30,12 @@ export const marketStyles = StyleSheet.create({
     backgroundColor: c.white,
     borderColor: c.line,
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: 8,
   },
   searchInput: {
     flex: 1,
-    minHeight: 48,
-    paddingVertical: 5,
+    minWidth: 0,
+    paddingVertical: 10,
     color: c.ink,
     fontSize: 16,
   },
@@ -59,16 +46,20 @@ export const marketStyles = StyleSheet.create({
     justifyContent: "center",
   },
   filterButton: {
-    width: 48,
-    height: 48,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 16,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: c.line,
     backgroundColor: c.white,
   },
-  filterButtonSelected: { backgroundColor: c.lime, borderColor: c.forest },
+  filterButtonSelected: {
+    backgroundColor: marketColors.marigold,
+    borderColor: marketColors.ink,
+  },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
   chip: {
     minHeight: 44,
@@ -101,12 +92,6 @@ export const marketStyles = StyleSheet.create({
     backgroundColor: c.white,
   },
   flexCopy: { flex: 1, gap: 3 },
-  emptyAction: {
-    minHeight: 44,
-    justifyContent: "center",
-    alignSelf: "flex-start",
-  },
-  emptyActionLabel: { color: c.forest, fontSize: 14, fontWeight: "700" },
   sampleRow: {
     minHeight: 53,
     flexDirection: "row",
@@ -119,6 +104,14 @@ export const marketStyles = StyleSheet.create({
     height: 45,
     borderRadius: 8,
     backgroundColor: c.sage,
+  },
+  sampleCrop: { flex: 1 },
+  sampleQuote: { alignItems: "flex-end", gap: 4, flexShrink: 1 },
+  sampleAmount: {
+    color: marketColors.ink,
+    fontSize: 17,
+    fontWeight: "800",
+    fontVariant: ["tabular-nums"],
   },
   change: {
     color: c.forest,

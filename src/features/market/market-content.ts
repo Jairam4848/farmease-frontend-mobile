@@ -4,12 +4,7 @@ import { farmColors as c } from "@/features/dashboard/theme";
 
 const tomatoPhoto = require("../../../assets/images/market/tomatoes.jpg");
 const onionPhoto = require("../../../assets/images/market/red-onions.jpg");
-const fruitPhoto = require("../../../assets/images/market/fruit.jpg");
-const dairyPhoto = require("../../../assets/images/market/dairy.jpg");
-const flowerPhoto = require("../../../assets/images/market/flowers.jpg");
-const wheatPhoto = require("../../../assets/images/home/wheat.jpg");
-
-export const marketSellerPhoto = require("../../../assets/images/market/seller-banner.jpg");
+export const marketCoverPhoto = require("../../../assets/images/market/produce-farmer.jpg");
 export const allProduce = "All produce";
 export const marketCategories = [
   "Vegetables",
@@ -19,14 +14,6 @@ export const marketCategories = [
   "Flowers",
   "Fibre",
   "Other",
-] as const;
-
-export const illustratedCategories = [
-  { name: "Vegetables", photo: tomatoPhoto, tone: c.sage },
-  { name: "Fruits", photo: fruitPhoto, tone: c.peach },
-  { name: "Grains", photo: wheatPhoto, tone: c.paper },
-  { name: "Dairy", photo: dairyPhoto, tone: c.sage },
-  { name: "Flowers", photo: flowerPhoto, tone: c.peach },
 ] as const;
 
 export const marketAmount = new Intl.NumberFormat("en-IN", {
@@ -52,7 +39,6 @@ const changeLabel = new Intl.NumberFormat("en-IN", {
 }).format(change);
 
 export const tomatoTrend = {
-  photo: tomatoPhoto,
   firstPrice,
   latestPrice,
   changeLabel: `${changeLabel}%`,

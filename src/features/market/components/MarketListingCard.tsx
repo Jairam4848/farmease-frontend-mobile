@@ -4,97 +4,149 @@ import { StyleSheet, Text, View } from "react-native";
 import { FarmIcon } from "@/features/dashboard/components/FarmIcon";
 import { FarmPressable } from "@/features/dashboard/components/FarmMotion";
 import { type Listing } from "@/features/dashboard/demo-store";
-import { farmColors as c } from "@/features/dashboard/theme";
+import { farmColors as c, farmSerif } from "@/features/dashboard/theme";
 
 import { listingPhoto, marketAmount, marketQuantity } from "../market-content";
+import { marketColors as m } from "../market-styles";
 
 export function MarketListingCard({
   listing,
+  saved,
   onPress,
+  onToggleSaved,
 }: {
   listing: Listing;
+  saved: boolean;
   onPress: () => void;
+  onToggleSaved: () => void;
 }) {
   const photo = listingPhoto(listing);
   const askingPrice = marketAmount.format(listing.price);
   const quantity = marketQuantity.format(listing.quantity);
 
   return (
-    <FarmPressable
-      accessibilityRole="button"
-      accessibilityLabel={`${listing.name}, ${askingPrice} per quintal, ${quantity} tonnes`}
-      accessibilityHint="Opens the listing details"
-      onPress={onPress}
-      style={s.listing}
-    >
-      {photo ? (
-        <Image
-          source={photo}
-          style={s.listingPhoto}
-          contentFit="cover"
-          accessible={false}
-        />
-      ) : (
-        <View style={[s.listingPhoto, s.placeholder]}>
-          <FarmIcon name="sprout" size={34} color={c.forest} />
+    <View style={s.listing}>
+      <FarmPressable
+        accessibilityRole="button"
+        accessibilityLabel={`${listing.name}, ${askingPrice} per quintal, ${quantity} tonnes`}
+        accessibilityHint="Opens the listing details"
+        onPress={onPress}
+        style={s.details}
+      >
+        {photo ? (
+          <Image
+            source={photo}
+            style={s.listingPhoto}
+            contentFit="cover"
+            accessible={false}
+          />
+        ) : (
+          <View style={[s.listingPhoto, s.placeholder]}>
+            <FarmIcon name="sprout" size={34} color={m.ink} />
+          </View>
+        )}
+        <View style={s.listingCopy}>
+          <Text style={s.listingMeta}>
+            {listing.category} · {quantity} t
+          </Text>
+          <Text style={s.listingName}>{listing.name}</Text>
+          <View style={s.priceRow}>
+            <View style={s.quote}>
+              <Text style={s.listingPrice}>{askingPrice}</Text>
+              <Text style={s.unit}>/ quintal</Text>
+            </View>
+            <FarmIcon name="arrow" size={15} color={m.ink} />
+          </View>
         </View>
-      )}
-      <View style={s.listingCopy}>
-        <Text style={s.listingMeta}>
-          {listing.category} · {quantity} t
-        </Text>
-        <Text style={s.listingName}>{listing.name}</Text>
-        <Text style={s.listingPrice}>
-          {askingPrice} <Text style={s.unit}>/ quintal</Text>
-        </Text>
-        <View style={s.listingAction}>
-          <Text style={s.listingActionLabel}>Details</Text>
-          <FarmIcon name="forward" size={16} color={c.clay} />
-        </View>
-      </View>
-    </FarmPressable>
+      </FarmPressable>
+      <FarmPressable
+        accessibilityRole="button"
+        accessibilityLabel={
+          saved
+            ? `Remove ${listing.name} from shortlist`
+            : `Save ${listing.name} to shortlist`
+        }
+        onPress={onToggleSaved}
+        style={[s.save, saved && s.saved]}
+      >
+        <FarmIcon name={saved ? "check" : "bookmark"} size={19} color={m.ink} />
+      </FarmPressable>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
   listing: {
     flex: 1,
-    overflow: "hidden",
-    backgroundColor: c.white,
+    backgroundColor: m.cream,
     borderColor: c.line,
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: 13,
+    overflow: "hidden",
   },
+  details: { flex: 1 },
   listingPhoto: {
     width: "100%",
-    aspectRatio: 1.54,
-    maxHeight: 230,
-    backgroundColor: c.sage,
+    aspectRatio: 1.35,
+    minHeight: 95,
+    maxHeight: 168,
+    backgroundColor: m.sage,
   },
-  placeholder: { justifyContent: "center", alignItems: "center" },
-  listingCopy: { flex: 1, padding: 12, gap: 6 },
-  listingName: { color: c.ink, fontSize: 17, fontWeight: "700" },
-  listingPrice: {
-    color: c.forest,
-    fontSize: 19,
-    fontWeight: "700",
-    fontVariant: ["tabular-nums"],
+  placeholder: { alignItems: "center", justifyContent: "center" },
+  listingCopy: {
+    flex: 1,
+    paddingHorizontal: 10,
+    paddingTop: 8,
+    paddingBottom: 9,
+    gap: 3,
   },
-  unit: { color: c.ink, fontSize: 12, fontWeight: "500" },
-  listingMeta: { color: c.forest, fontSize: 12, lineHeight: 17 },
-  listingAction: {
-    minHeight: 26,
+  listingMeta: { color: c.muted, fontSize: 12, fontWeight: "500" },
+  listingName: {
+    color: m.ink,
+    fontFamily: farmSerif,
+    fontSize: 21,
+    letterSpacing: -0.4,
+    flexShrink: 1,
+  },
+  priceRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
+    justifyContent: "space-between",
     gap: 3,
     marginTop: "auto",
-    paddingTop: 5,
+    paddingTop: 6,
+    borderTopWidth: 1,
+    borderColor: c.line,
   },
-  listingActionLabel: {
+  quote: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "baseline",
+    flexWrap: "wrap",
+    columnGap: 3,
+    minWidth: 0,
+  },
+  listingPrice: {
+    color: m.ink,
+    fontSize: 19,
+    fontWeight: "800",
+    fontVariant: ["tabular-nums"],
     flexShrink: 1,
-    color: c.forest,
-    fontSize: 13,
-    fontWeight: "700",
   },
+  unit: { color: c.muted, fontSize: 11, fontWeight: "500" },
+  save: {
+    position: "absolute",
+    top: 5,
+    right: 5,
+    zIndex: 1,
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 12,
+    backgroundColor: m.cream,
+    borderWidth: 1,
+    borderColor: c.line,
+  },
+  saved: { backgroundColor: m.marigold, borderColor: m.marigold },
 });
