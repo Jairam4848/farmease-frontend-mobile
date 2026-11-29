@@ -96,7 +96,7 @@ export default function LocationSetupScreen() {
           label={
             pendingAction === "device"
               ? "Checking location…"
-              : "Allow location access"
+              : "Allow location and finish"
           }
           icon="pin"
           disabled={busy || pendingAction !== null}
@@ -106,7 +106,7 @@ export default function LocationSetupScreen() {
           label={
             pendingAction === "manual"
               ? "Finishing setup…"
-              : `Keep manual ${locations.length === 1 ? "location" : "locations"}`
+              : "Finish with saved locations"
           }
           secondary
           disabled={busy || pendingAction !== null}

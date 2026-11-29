@@ -52,7 +52,7 @@ export function PhoneEntryScreen({ mode }: { mode: "login" | "register" }) {
 
   return (
     <PhoneAuthFrame
-      onBack={registering ? () => router.replace("/(auth)/login") : undefined}
+      onBack={() => router.dismissTo("/(auth)/access")}
     >
       <PhoneAuthHeading
         title={registering ? "Create your account" : "Sign in to FarmEase"}

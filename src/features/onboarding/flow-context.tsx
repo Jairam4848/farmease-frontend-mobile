@@ -12,6 +12,7 @@ import {
 import {
   type AccountMode,
   DEMO_OTP,
+  MAX_OTP_ATTEMPTS,
   type FarmerAccount,
   type LandParcelInput,
   type PersonalInfo,
@@ -67,7 +68,6 @@ type OnboardingFlow = {
 const FlowContext = createContext<OnboardingFlow | null>(null);
 const codeLifetime = 5 * 60_000;
 const resendDelay = 30_000;
-const maxAttempts = 5;
 
 function makeChallenge(
   phone: string,
@@ -187,7 +187,7 @@ export function OnboardingFlowProvider({ children }: { children: ReactNode }) {
     if (!challenge) throw new Error("Request a new demo code to continue.");
     if (Date.now() >= challenge.expiresAt)
       throw new Error("This code expired. Request a new one.");
-    if (challenge.attempts >= maxAttempts)
+    if (challenge.attempts >= MAX_OTP_ATTEMPTS)
       throw new Error("Too many attempts. Request a new code.");
     if (code.trim() !== DEMO_OTP) {
       setChallenge(

@@ -14,6 +14,7 @@ export default function AuthLayout() {
         contentStyle: { backgroundColor: farmColors.paper },
       }}
     >
+      <Stack.Screen name="access" />
       <Stack.Screen name="login" />
       <Stack.Screen name="register" />
       <Stack.Screen name="intro" />

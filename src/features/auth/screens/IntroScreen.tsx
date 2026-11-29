@@ -43,7 +43,7 @@ export function IntroScreen() {
     setError(undefined);
     try {
       await markIntroSeen();
-      router.replace("/(auth)/login");
+      router.replace("/(auth)/access");
     } catch (failure) {
       setError(
         failure instanceof Error

@@ -38,7 +38,7 @@ export default function StartupRoute() {
     );
   }
   if (!account)
-    return <Redirect href={introSeen ? "/(auth)/login" : "/(auth)/intro"} />;
+    return <Redirect href={introSeen ? "/(auth)/access" : "/(auth)/intro"} />;
   if (account.complete) return <Redirect href="/(tabs)" />;
   if (!account.personal) return <Redirect href="/(setup)/welcome" />;
   return (

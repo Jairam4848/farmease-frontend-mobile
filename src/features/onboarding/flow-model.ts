@@ -1,4 +1,5 @@
 export const DEMO_OTP = "246810";
+export const MAX_OTP_ATTEMPTS = 5;
 
 export type PersonalInfo = {
   name: string;
