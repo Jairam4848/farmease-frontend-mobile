@@ -1,15 +1,5 @@
-import { AuthShell } from "../components/AuthShell";
-import { RegisterForm } from "../components/RegisterForm";
+import { PhoneEntryScreen } from "./PhoneEntryScreen";
 
 export function RegisterScreen() {
-  return (
-    <AuthShell
-      title="Make room"
-      accent="for growth."
-      chapter="02 / YOUR NEXT CHAPTER"
-      introduction="From your first seed to a world of possibilities."
-    >
-      <RegisterForm />
-    </AuthShell>
-  );
+  return <PhoneEntryScreen mode="register" />;
 }

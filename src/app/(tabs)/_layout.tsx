@@ -29,7 +29,7 @@ export default function TabsLayout() {
         <Tabs.Screen name="farm" options={{ title: "My Farm" }} />
         <Tabs.Screen name="market" options={{ title: "Market" }} />
         <Tabs.Screen name="services" options={{ title: "Services" }} />
-        <Tabs.Screen name="profile" options={{ title: "You" }} />
+        <Tabs.Screen name="profile" options={{ title: "Profile" }} />
         <Tabs.Screen
           name="notifications"
           options={{ href: null, title: "Reminders" }}

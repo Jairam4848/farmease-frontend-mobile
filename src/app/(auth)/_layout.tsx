@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 
 import { useFarmReducedMotion } from "@/features/dashboard/components/FarmMotion";
+import { farmColors } from "@/features/dashboard/theme";
 
 export default function AuthLayout() {
   const reduced = useFarmReducedMotion();
@@ -10,11 +11,13 @@ export default function AuthLayout() {
         headerShown: false,
         animation: reduced ? "none" : "fade",
         animationDuration: 330,
-        contentStyle: { backgroundColor: "#081C17" },
+        contentStyle: { backgroundColor: farmColors.paper },
       }}
     >
       <Stack.Screen name="login" />
       <Stack.Screen name="register" />
+      <Stack.Screen name="intro" />
+      <Stack.Screen name="otp" />
       <Stack.Screen name="forgot-password" />
     </Stack>
   );

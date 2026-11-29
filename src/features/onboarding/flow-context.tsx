@@ -1,0 +1,378 @@
+import { requestForegroundPermissionsAsync } from "expo-location";
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
+import {
+  type AccountMode,
+  DEMO_OTP,
+  type FarmerAccount,
+  type LandParcelInput,
+  type PersonalInfo,
+  type RegistrationContact,
+  getRegistrationContactErrors,
+  isValidEmail,
+  newFarmerAccount,
+  normalizeIndianMobile,
+} from "./flow-model";
+import {
+  type FlowSnapshot,
+  initialSnapshot,
+  loadFlowSnapshot,
+  saveFlowSnapshot,
+} from "./flow-storage";
+
+type CodeChallenge = {
+  phone: string;
+  mode: AccountMode;
+  expiresAt: number;
+  resendAt: number;
+  attempts: number;
+  registrationContact?: RegistrationContact;
+};
+
+type OnboardingFlow = {
+  ready: boolean;
+  loadError: boolean;
+  retryLoad: () => void;
+  introSeen: boolean;
+  splashComplete: boolean;
+  finishSplash: () => void;
+  account: FarmerAccount | null;
+  challenge: CodeChallenge | null;
+  busy: boolean;
+  markIntroSeen: () => Promise<void>;
+  requestCode: (
+    phone: string,
+    mode: AccountMode,
+    contact?: RegistrationContact,
+  ) => void;
+  verifyCode: (code: string) => Promise<void>;
+  resendCode: () => void;
+  cancelCode: () => void;
+  savePersonal: (info: PersonalInfo) => Promise<void>;
+  saveParcel: (parcel: LandParcelInput, id?: string) => Promise<void>;
+  removeParcel: (id: string) => Promise<void>;
+  finishSetup: (requestLocation: boolean) => Promise<void>;
+  updateProfile: (name: string, location: string) => Promise<void>;
+  signOut: () => Promise<void>;
+};
+
+const FlowContext = createContext<OnboardingFlow | null>(null);
+const codeLifetime = 5 * 60_000;
+const resendDelay = 30_000;
+const maxAttempts = 5;
+
+function makeChallenge(
+  phone: string,
+  mode: AccountMode,
+  registrationContact?: RegistrationContact,
+): CodeChallenge {
+  const now = Date.now();
+  return {
+    phone,
+    mode,
+    expiresAt: now + codeLifetime,
+    resendAt: now + resendDelay,
+    attempts: 0,
+    registrationContact,
+  };
+}
+
+export function OnboardingFlowProvider({ children }: { children: ReactNode }) {
+  const snapshotRef = useRef(initialSnapshot);
+  const writePending = useRef(false);
+  const [snapshot, setSnapshot] = useState(initialSnapshot);
+  const [ready, setReady] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [splashComplete, setSplashComplete] = useState(false);
+  const [challenge, setChallenge] = useState<CodeChallenge | null>(null);
+  const [busy, setBusy] = useState(false);
+  const account = snapshot.activePhone
+    ? (snapshot.accounts[snapshot.activePhone] ?? null)
+    : null;
+
+  useEffect(() => {
+    let mounted = true;
+    void loadFlowSnapshot().then(
+      (saved) => {
+        if (!mounted) return;
+        snapshotRef.current = saved;
+        setSnapshot(saved);
+        setReady(true);
+      },
+      () => {
+        if (mounted) setLoadError(true);
+      },
+    );
+    return () => {
+      mounted = false;
+    };
+  }, [loadAttempt]);
+
+  const finishSplash = useCallback(() => setSplashComplete(true), []);
+
+  async function commit(
+    update: (current: FlowSnapshot) => FlowSnapshot | Promise<FlowSnapshot>,
+  ) {
+    if (!ready || writePending.current)
+      throw new Error("Please wait for the current step to finish.");
+    writePending.current = true;
+    setBusy(true);
+    try {
+      const next = await update(snapshotRef.current);
+      await saveFlowSnapshot(next);
+      snapshotRef.current = next;
+      setSnapshot(next);
+    } finally {
+      writePending.current = false;
+      setBusy(false);
+    }
+  }
+
+  function updateAccount(
+    update: (current: FarmerAccount) => FarmerAccount | Promise<FarmerAccount>,
+  ) {
+    return commit(async (current) => {
+      const phone = current.activePhone;
+      if (!phone || !current.accounts[phone])
+        throw new Error("Sign in to continue setup.");
+      const next = await update(current.accounts[phone]);
+      return { ...current, accounts: { ...current.accounts, [phone]: next } };
+    });
+  }
+
+  function requestCode(
+    input: string,
+    mode: AccountMode,
+    contact?: RegistrationContact,
+  ) {
+    if (!ready || writePending.current)
+      throw new Error("Please wait a moment and try again.");
+    const phone = normalizeIndianMobile(input);
+    if (!phone) throw new Error("Enter a valid 10-digit Indian mobile number.");
+    const existing = snapshotRef.current.accounts[phone];
+    if (mode === "register" && existing)
+      throw new Error(
+        "This demo account exists on this device. Choose Sign in.",
+      );
+    if (mode === "login" && !existing)
+      throw new Error(
+        "There’s no demo account for this number on this device. Choose Create an account.",
+      );
+    if (mode === "register") {
+      if (!contact) throw new Error("Enter your full name.");
+      const errors = getRegistrationContactErrors(contact);
+      if (errors.name || errors.email)
+        throw new Error(errors.name ?? errors.email);
+      setChallenge(
+        makeChallenge(phone, mode, {
+          name: contact.name.trim(),
+          email: contact.email.trim(),
+        }),
+      );
+      return;
+    }
+    setChallenge(makeChallenge(phone, mode));
+  }
+
+  async function verifyCode(code: string) {
+    if (!challenge) throw new Error("Request a new demo code to continue.");
+    if (Date.now() >= challenge.expiresAt)
+      throw new Error("This code expired. Request a new one.");
+    if (challenge.attempts >= maxAttempts)
+      throw new Error("Too many attempts. Request a new code.");
+    if (code.trim() !== DEMO_OTP) {
+      setChallenge(
+        (current) => current && { ...current, attempts: current.attempts + 1 },
+      );
+      throw new Error(
+        "That code doesn’t match. Check the demo code and try again.",
+      );
+    }
+    const { phone, mode, registrationContact } = challenge;
+    await commit((current) => {
+      const existing = current.accounts[phone];
+      if (mode === "login" && !existing)
+        throw new Error("Create a demo account first.");
+      if (mode === "register" && existing)
+        throw new Error("This demo account already exists. Sign in instead.");
+      return {
+        ...current,
+        introSeen: true,
+        activePhone: phone,
+        accounts: existing
+          ? current.accounts
+          : {
+              ...current.accounts,
+              [phone]: newFarmerAccount(phone, registrationContact),
+            },
+      };
+    });
+    setChallenge(null);
+  }
+
+  function resendCode() {
+    if (!challenge) throw new Error("Enter your mobile number again.");
+    if (Date.now() < challenge.resendAt)
+      throw new Error("Please wait before requesting another code.");
+    setChallenge(
+      makeChallenge(
+        challenge.phone,
+        challenge.mode,
+        challenge.registrationContact,
+      ),
+    );
+  }
+
+  function savePersonal(info: PersonalInfo) {
+    const personal = {
+      name: info.name.trim(),
+      email: info.email.trim(),
+      language: info.language.trim(),
+    };
+    if (personal.name.length < 2 || !personal.language)
+      throw new Error("Enter your name and choose a preferred language.");
+    if (personal.email && !isValidEmail(personal.email))
+      throw new Error("Enter a valid email or leave it blank.");
+    return updateAccount((current) => ({
+      ...current,
+      personal,
+      registrationContact: undefined,
+    }));
+  }
+
+  function saveParcel(parcel: LandParcelInput, id?: string) {
+    const clean = {
+      ...parcel,
+      name: parcel.name.trim(),
+      crop: parcel.crop.trim(),
+      location: parcel.location.trim(),
+    };
+    if (
+      !clean.name ||
+      !clean.crop ||
+      !clean.location ||
+      !Number.isFinite(clean.acres) ||
+      clean.acres <= 0
+    ) {
+      throw new Error(
+        "Enter a parcel name, crop, location, and acreage greater than zero.",
+      );
+    }
+    return updateAccount((current) => {
+      if (!current.personal)
+        throw new Error("Add your personal information first.");
+      if (id && !current.parcels.some((item) => item.id === id))
+        throw new Error("This parcel is no longer available.");
+      return {
+        ...current,
+        parcels: id
+          ? current.parcels.map((item) =>
+              item.id === id ? { ...clean, id } : item,
+            )
+          : [
+              ...current.parcels,
+              {
+                ...clean,
+                id: `parcel-${Date.now()}-${current.parcels.length}`,
+              },
+            ],
+      };
+    });
+  }
+
+  function removeParcel(id: string) {
+    return updateAccount((current) => ({
+      ...current,
+      parcels: current.parcels.filter((parcel) => parcel.id !== id),
+    }));
+  }
+
+  function finishSetup(requestLocation: boolean) {
+    return updateAccount(async (current) => {
+      if (!current.personal || !current.parcels.length)
+        throw new Error(
+          "Add your personal information and at least one parcel first.",
+        );
+      if (requestLocation) {
+        let granted = false;
+        try {
+          granted = (await requestForegroundPermissionsAsync()).granted;
+        } catch {
+          throw new Error(
+            "Device location is unavailable. You can continue with the locations you entered.",
+          );
+        }
+        if (!granted)
+          throw new Error(
+            "Location permission wasn’t granted. You can continue with your manual locations.",
+          );
+      }
+      return { ...current, complete: true, locationEnabled: requestLocation };
+    });
+  }
+
+  function updateProfile(name: string, location: string) {
+    return updateAccount((current) => {
+      if (!current.personal)
+        throw new Error("Finish setting up your profile first.");
+      return {
+        ...current,
+        personal: { ...current.personal, name },
+        profileLocation: location,
+      };
+    });
+  }
+
+  async function signOut() {
+    await commit((current) => ({ ...current, activePhone: null }));
+    setChallenge(null);
+  }
+
+  return (
+    <FlowContext
+      value={{
+        ready,
+        loadError,
+        retryLoad: () => {
+          setLoadError(false);
+          setLoadAttempt((current) => current + 1);
+        },
+        introSeen: snapshot.introSeen,
+        splashComplete,
+        finishSplash,
+        account,
+        challenge,
+        busy,
+        markIntroSeen: () =>
+          commit((current) => ({ ...current, introSeen: true })),
+        requestCode,
+        verifyCode,
+        resendCode,
+        cancelCode: () => setChallenge(null),
+        savePersonal,
+        saveParcel,
+        removeParcel,
+        finishSetup,
+        updateProfile,
+        signOut,
+      }}
+    >
+      {children}
+    </FlowContext>
+  );
+}
+
+export function useOnboardingFlow() {
+  const value = useContext(FlowContext);
+  if (!value) throw new Error("The onboarding provider is required.");
+  return value;
+}

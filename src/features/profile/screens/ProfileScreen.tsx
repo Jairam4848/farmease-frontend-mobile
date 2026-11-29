@@ -9,8 +9,9 @@ import {
   dashboardPageMaxWidth,
 } from "@/features/dashboard/components/DashboardUI";
 import { FarmReveal } from "@/features/dashboard/components/FarmMotion";
-import { crops, useDemoFarm } from "@/features/dashboard/demo-store";
+import { useDemoFarm } from "@/features/dashboard/demo-store";
 import { farmColors as c } from "@/features/dashboard/theme";
+import { useOnboardingFlow } from "@/features/onboarding/flow-context";
 
 import {
   ProfileLogout,
@@ -33,12 +34,26 @@ import {
 } from "../profile-content";
 
 const spacing = { horizontalPadding: 16, topPadding: 10, sectionGap: 13 };
-const totalAcres = crops.reduce((total, crop) => total + crop.acres, 0);
+const acresFormat = new Intl.NumberFormat("en-IN", {
+  maximumFractionDigits: 2,
+});
 
 export function ProfileScreen() {
-  const [profile, setProfile] = useState(defaultProfile);
+  const { account, updateProfile, signOut, busy } = useOnboardingFlow();
   const [panel, setPanel] = useState<ProfilePanel | null>(null);
   const [showSaved, setShowSaved] = useState(false);
+  const [error, setError] = useState("");
+  const parcels = account?.parcels ?? [];
+  const profile = {
+    name: account?.personal?.name ?? defaultProfile.name,
+    location:
+      account?.profileLocation ??
+      parcels[0]?.location ??
+      defaultProfile.location,
+  };
+  const totalAcres = parcels.reduce((total, parcel) => total + parcel.acres, 0);
+  const cropCount = new Set(parcels.map((parcel) => parcel.crop.toLowerCase()))
+    .size;
   const { enquiries, listings, savedListingIds, tasks } = useDemoFarm();
   const { left, right } = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
@@ -54,13 +69,13 @@ export function ProfileScreen() {
   const metrics: ProfileMetric[] = [
     {
       label: "Acres",
-      value: String(totalAcres),
+      value: acresFormat.format(totalAcres),
       icon: "leaf",
       iconColor: "#3F713A",
     },
     {
       label: "Crops",
-      value: String(crops.length),
+      value: String(cropCount),
       icon: "sprout",
       iconColor: "#A57021",
     },
@@ -97,13 +112,37 @@ export function ProfileScreen() {
 
   function editProfile() {
     setShowSaved(false);
+    setError("");
     setPanel("settings");
   }
 
-  function saveProfile(nextProfile: ProfileIdentity) {
-    setProfile(nextProfile);
+  function close() {
+    setError("");
     setPanel(null);
-    setShowSaved(true);
+  }
+
+  async function saveProfile(nextProfile: ProfileIdentity) {
+    if (busy) return;
+    setError("");
+    try {
+      await updateProfile(nextProfile.name, nextProfile.location);
+      close();
+      setShowSaved(true);
+    } catch (error) {
+      setError(
+        error instanceof Error ? error.message : "Could not save your profile.",
+      );
+    }
+  }
+
+  async function logout() {
+    if (busy) return;
+    setError("");
+    try {
+      await signOut();
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Could not sign out.");
+    }
   }
 
   return (
@@ -129,7 +168,7 @@ export function ProfileScreen() {
       {showSaved && (
         <FarmReveal>
           <Text style={s.saved} accessibilityLiveRegion="polite">
-            Demo profile updated.
+            Profile updated on this device.
           </Text>
         </FarmReveal>
       )}
@@ -140,8 +179,13 @@ export function ProfileScreen() {
       <DashboardModal
         title={panel ? panelTitles[panel] : ""}
         visible={panel !== null}
-        onClose={() => setPanel(null)}
+        onClose={close}
       >
+        {error ? (
+          <Text accessibilityRole="alert" style={s.error}>
+            {error}
+          </Text>
+        ) : null}
         {panel && (
           <ProfilePanelContent
             panel={panel}
@@ -150,11 +194,8 @@ export function ProfileScreen() {
             openPanel={setPanel}
             openRoute={openRoute}
             saveProfile={saveProfile}
-            close={() => setPanel(null)}
-            logout={() => {
-              setPanel(null);
-              router.replace("/(auth)/login");
-            }}
+            close={close}
+            logout={logout}
           />
         )}
       </DashboardModal>
@@ -163,6 +204,7 @@ export function ProfileScreen() {
 }
 
 const s = StyleSheet.create({
+  error: { color: c.error, fontSize: 14 },
   saved: {
     backgroundColor: c.sage,
     color: c.forest,

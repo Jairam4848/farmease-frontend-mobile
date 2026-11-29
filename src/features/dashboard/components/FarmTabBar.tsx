@@ -22,7 +22,7 @@ const tabs: { route: string; label: string; icon: FarmIconName }[] = [
   { route: "farm", label: "My Farm", icon: "leaf" },
   { route: "market", label: "Market", icon: "market" },
   { route: "services", label: "Services", icon: "services" },
-  { route: "profile", label: "You", icon: "user" },
+  { route: "profile", label: "Profile", icon: "user" },
 ];
 
 const DOCK_PADDING = 3;

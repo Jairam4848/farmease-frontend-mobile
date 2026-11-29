@@ -27,6 +27,12 @@
     "plugins": [
       "expo-router",
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow optional device location access during farm setup. You can also continue with your saved parcel locations."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#081C17"

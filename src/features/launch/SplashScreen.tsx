@@ -10,11 +10,10 @@ import {
   View,
 } from "react-native";
 import { Image } from "expo-image";
-import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const INTRO_DURATION = 5000;
+const INTRO_DURATION = 2400;
 const colors = {
   forest: "#081C17",
   cream: "#F3F2DF",
@@ -28,7 +27,7 @@ const rays = Array.from({ length: 8 }, (_, index) => {
 });
 
 /** One native-driven clock keeps the seed, leaves, lettering and exit in sync. */
-export function SplashScreen() {
+export function SplashScreen({ onContinue }: { onContinue: () => void }) {
   const { width, height } = useWindowDimensions();
   const heroSize = Math.min(width - 40, height * 0.43, 360);
   const [reduceMotion, setReduceMotion] = useState<boolean | null>(null);
@@ -38,12 +37,9 @@ export function SplashScreen() {
 
   useEffect(() => {
     startedAt.current = Date.now();
-    const timeout = setTimeout(
-      () => router.replace("/(auth)/login"),
-      INTRO_DURATION,
-    );
+    const timeout = setTimeout(onContinue, INTRO_DURATION);
     return () => clearTimeout(timeout);
-  }, []);
+  }, [onContinue]);
 
   useEffect(() => {
     let mounted = true;
@@ -99,8 +95,8 @@ export function SplashScreen() {
         <Text style={styles.topLabel}>ROOTED IN POSSIBILITY</Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Skip intro and log in"
-          onPress={() => router.replace("/(auth)/login")}
+          accessibilityLabel="Skip splash"
+          onPress={onContinue}
           style={({ pressed }) => [styles.skip, pressed && styles.skipPressed]}
         >
           <Text style={styles.skipText}>Skip intro ↗</Text>

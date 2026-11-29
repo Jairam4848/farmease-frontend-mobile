@@ -18,6 +18,9 @@ import {
   WorkspaceHeading,
   workspaceStyles,
 } from "../components/FarmWorkspaceUI";
+import { useOnboardingFlow } from "@/features/onboarding/flow-context";
+
+import { RegisteredParcels } from "../components/RegisteredParcels";
 import { TaskList, type TaskStatus } from "../components/TaskList";
 import { crops, type FarmTask, useDemoFarm } from "../demo-store";
 import { serviceRoute } from "../home-content";
@@ -109,6 +112,7 @@ function CropProgress({
 }
 
 export function FarmScreen() {
+  const { account } = useOnboardingFlow();
   const [panel, setPanel] = useState<Panel | null>(null);
   const [taskField, setTaskField] = useState<string>();
   const [taskStatus, setTaskStatus] = useState<TaskStatus>("All");
@@ -143,6 +147,7 @@ export function FarmScreen() {
   return (
     <DashboardPage compact animateEntrance={false} contentSpacing={pageSpacing}>
       <FarmToolbar title="My Farm" pendingCount={tasks.length - completed} />
+      <RegisteredParcels parcels={account?.parcels ?? []} />
 
       <FarmReveal style={s.summary}>
         <View style={s.summaryHeader}>

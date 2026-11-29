@@ -145,7 +145,7 @@ function ProfileSettings({
   return (
     <>
       <Text style={s.body}>
-        Choose the name and location shown in this demo session.
+        Choose the display name and location saved on this device.
       </Text>
       <FarmInput
         label="Display name"
