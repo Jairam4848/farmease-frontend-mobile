@@ -1,6 +1,8 @@
 import { type ComponentProps, type Ref, useId, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
+import { inputStyles } from "@/components/ui/input-styles";
+
 import { authColors as c } from "./auth-theme";
 
 type AuthFieldProps = ComponentProps<typeof TextInput> & {
@@ -71,9 +73,10 @@ export function AuthField({
   const [visible, setVisible] = useState(false);
   const fieldId = useId();
   return (
-    <View style={styles.field}>
+    <View style={inputStyles.field}>
       <Text
         style={[
+          inputStyles.label,
           styles.label,
           focused && styles.labelFocused,
           !!error && styles.errorLabel,
@@ -84,6 +87,7 @@ export function AuthField({
       <View
         nativeID={`farmease-auth-field-${fieldId}`}
         style={[
+          inputStyles.frame,
           styles.inputRow,
           focused && styles.focused,
           !!error && styles.invalid,
@@ -118,7 +122,12 @@ export function AuthField({
             setFocused(false);
             props.onBlur?.(event);
           }}
-          style={[styles.input, style]}
+          style={[
+            inputStyles.text,
+            styles.input,
+            props.multiline && inputStyles.multiline,
+            style,
+          ]}
         />
         {password && (
           <Pressable
@@ -150,24 +159,17 @@ export function AuthField({
 }
 
 const styles = StyleSheet.create({
-  field: { gap: 6 },
   label: {
-    color: c.muted,
-    fontSize: 11,
-    fontWeight: "600",
-    letterSpacing: 0.3,
-    marginLeft: 2,
+    color: c.ink,
   },
   labelFocused: { color: c.ink },
   errorLabel: { color: c.error },
   inputRow: {
     flexDirection: "row",
     alignItems: "center",
-    minHeight: 48,
-    borderWidth: 1,
     borderColor: "#CBD5C2",
-    borderRadius: 12,
     backgroundColor: c.white,
+    borderRadius: 7,
   },
   focused: {
     borderColor: "#64834B",
@@ -180,12 +182,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     minWidth: 0,
-    minHeight: 46,
     color: c.ink,
-    fontSize: 16,
-    paddingLeft: 10,
-    paddingRight: 12,
-    paddingVertical: 9,
     borderWidth: 0,
     backgroundColor: "transparent",
     borderRadius: 0,
@@ -198,7 +195,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 8,
     marginRight: 3,
-    borderRadius: 10,
+    borderRadius: 6,
   },
   togglePressed: { backgroundColor: "#E8EDDD" },
   eyeIcon: {
@@ -233,7 +230,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#526E45",
     transform: [{ rotate: "-45deg" }],
   },
-  iconSlot: { width: 34, alignItems: "flex-end", justifyContent: "center" },
+  iconSlot: { width: 30, alignItems: "flex-end", justifyContent: "center" },
   icon: { width: 20, height: 20 },
   envelope: {
     position: "absolute",

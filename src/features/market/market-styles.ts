@@ -1,5 +1,6 @@
 import { StyleSheet } from "react-native";
 
+import { inputStyles } from "@/components/ui/input-styles";
 import { farmColors as c } from "@/features/dashboard/theme";
 
 export const marketContentSpacing = {
@@ -21,38 +22,34 @@ export const marketStyles = StyleSheet.create({
   section: { gap: 9 },
   searchRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   search: {
+    ...inputStyles.frame,
     flex: 1,
     minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
-    gap: 9,
-    paddingHorizontal: 12,
+    paddingLeft: 10,
     backgroundColor: c.white,
     borderColor: c.line,
-    borderWidth: 1,
-    borderRadius: 8,
   },
   searchInput: {
+    ...inputStyles.text,
     flex: 1,
     minWidth: 0,
-    paddingVertical: 10,
     color: c.ink,
-    fontSize: 16,
   },
   clearSearch: {
-    minHeight: 44,
+    minHeight: inputStyles.text.minHeight,
     minWidth: 44,
     alignItems: "center",
     justifyContent: "center",
   },
   filterButton: {
-    paddingVertical: 10,
+    ...inputStyles.frame,
+    minHeight: 44,
     paddingHorizontal: 12,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 8,
-    borderWidth: 1,
     borderColor: c.line,
     backgroundColor: c.white,
   },

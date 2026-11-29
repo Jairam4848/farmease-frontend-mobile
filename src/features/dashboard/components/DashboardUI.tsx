@@ -17,6 +17,8 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
+import { inputStyles } from "@/components/ui/input-styles";
+
 import { farmColors as c, farmSerif } from "../theme";
 import { FarmIcon } from "./FarmIcon";
 import { FarmPressable, FarmReveal, useFarmReducedMotion } from "./FarmMotion";
@@ -226,12 +228,13 @@ export function DashboardModal({
 export function FarmInput({
   label,
   error,
+  style,
   ...props
 }: ComponentProps<typeof TextInput> & { label: string; error?: string }) {
   const id = useId();
   const [focused, setFocused] = useState(false);
   return (
-    <View style={{ gap: 7 }}>
+    <View style={inputStyles.field}>
       <Text style={s.inputLabel}>{label}</Text>
       <View
         nativeID={`farmease-auth-field-${id}`}
@@ -255,7 +258,7 @@ export function FarmInput({
             setFocused(false);
             props.onBlur?.(event);
           }}
-          style={s.input}
+          style={[s.input, props.multiline && inputStyles.multiline, style]}
         />
       </View>
       {error && (
@@ -431,19 +434,15 @@ const s = StyleSheet.create({
   },
   modalBody: { paddingBottom: 25 },
   modalContent: { gap: 17 },
-  inputLabel: { color: c.ink, fontSize: 14, fontWeight: "600" },
+  inputLabel: { ...inputStyles.label, color: c.ink },
   inputRow: {
-    borderWidth: 1,
+    ...inputStyles.frame,
     borderColor: c.line,
-    borderRadius: 12,
     backgroundColor: c.white,
   },
   input: {
-    minHeight: 46,
-    fontSize: 16,
+    ...inputStyles.text,
     color: c.ink,
-    paddingHorizontal: 13,
-    paddingVertical: 10,
     outlineWidth: 0,
   },
   error: { color: c.error, fontSize: 12 },
