@@ -1,6 +1,6 @@
 import { router } from "expo-router";
-import { useId, useRef, useState } from "react";
-import { Keyboard, StyleSheet, Text, TextInput, View } from "react-native";
+import { useRef, useState } from "react";
+import { Keyboard, StyleSheet, Text, type TextInput, View } from "react-native";
 
 import { FarmReveal } from "@/features/dashboard/components/FarmMotion";
 import { farmColors as c } from "@/features/dashboard/theme";
@@ -10,7 +10,6 @@ import { getRegistrationContactErrors } from "@/features/onboarding/flow-model";
 import { AuthField } from "../components/AuthField";
 import {
   PhoneAuthAction,
-  PhoneAuthError,
   PhoneAuthFrame,
   PhoneAuthHeading,
   PhoneAuthLink,
@@ -19,14 +18,12 @@ import {
 
 export function PhoneEntryScreen({ mode }: { mode: "login" | "register" }) {
   const { requestCode, busy } = useOnboardingFlow();
-  const fieldId = useId();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [contactErrors, setContactErrors] =
     useState<ReturnType<typeof getRegistrationContactErrors>>();
   const [phone, setPhone] = useState("");
   const [error, setError] = useState<string>();
-  const [focused, setFocused] = useState(false);
   const registering = mode === "register";
   const emailInput = useRef<TextInput>(null);
   const phoneInput = useRef<TextInput>(null);
@@ -112,45 +109,30 @@ export function PhoneEntryScreen({ mode }: { mode: "login" | "register" }) {
             />
           </>
         )}
-        <View style={ui.field}>
-          <Text style={ui.label}>Mobile number</Text>
-          <View
-            style={[
-              ui.inputFrame,
-              focused && ui.inputFocused,
-              !!error && ui.inputInvalid,
-            ]}
-          >
+        <AuthField
+          inputRef={phoneInput}
+          label="Mobile number"
+          leading={
             <Text style={s.prefix} accessible={false}>
               +91
             </Text>
-            <TextInput
-              ref={phoneInput}
-              nativeID={`farmease-auth-input-${fieldId}`}
-              editable={!busy}
-              accessibilityLabel="Mobile number"
-              accessibilityHint="Enter your ten-digit Indian mobile number"
-              autoComplete="tel-national"
-              inputMode="tel"
-              keyboardType="phone-pad"
-              underlineColorAndroid="transparent"
-              returnKeyType="go"
-              style={ui.input}
-              placeholder="Enter 10 digits"
-              placeholderTextColor={c.muted}
-              value={phone}
-              onChangeText={(value) => {
-                setPhone(value);
-                setError(undefined);
-              }}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              maxLength={24}
-              onSubmitEditing={next}
-            />
-          </View>
-          <PhoneAuthError message={error} />
-        </View>
+          }
+          editable={!busy}
+          error={error}
+          accessibilityHint="Enter your ten-digit Indian mobile number"
+          autoComplete="tel-national"
+          inputMode="tel"
+          keyboardType="phone-pad"
+          returnKeyType="go"
+          placeholder="Enter 10 digits"
+          value={phone}
+          onChangeText={(value) => {
+            setPhone(value);
+            setError(undefined);
+          }}
+          maxLength={24}
+          onSubmitEditing={next}
+        />
         <Text style={ui.note}>
           FarmEase is in demo mode. You’ll see a practice code on the next
           screen. No SMS is sent.

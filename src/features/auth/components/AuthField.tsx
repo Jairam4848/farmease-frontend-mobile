@@ -1,4 +1,10 @@
-import { type ComponentProps, type Ref, useId, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  type Ref,
+  useId,
+  useState,
+} from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { inputStyles } from "@/components/ui/input-styles";
@@ -11,6 +17,7 @@ type AuthFieldProps = ComponentProps<typeof TextInput> & {
   hint?: string;
   password?: boolean;
   inputRef?: Ref<TextInput>;
+  leading?: ReactNode;
 };
 
 function FieldIcon({ kind }: { kind: "email" | "password" | "name" }) {
@@ -66,6 +73,7 @@ export function AuthField({
   hint,
   password = false,
   inputRef,
+  leading,
   style,
   ...props
 }: AuthFieldProps) {
@@ -95,21 +103,23 @@ export function AuthField({
           props.editable === false && styles.disabled,
         ]}
       >
-        <FieldIcon
-          kind={
-            password
-              ? "password"
-              : props.keyboardType === "email-address"
-                ? "email"
-                : "name"
-          }
-        />
+        {leading ?? (
+          <FieldIcon
+            kind={
+              password
+                ? "password"
+                : props.keyboardType === "email-address"
+                  ? "email"
+                  : "name"
+            }
+          />
+        )}
         <TextInput
           {...props}
           ref={inputRef}
           nativeID={`farmease-auth-input-${fieldId}`}
           accessibilityLabel={label}
-          accessibilityHint={error ?? hint}
+          accessibilityHint={error ?? props.accessibilityHint ?? hint}
           placeholderTextColor="#86917F"
           selectionColor={c.ink}
           underlineColorAndroid="transparent"
@@ -167,9 +177,8 @@ const styles = StyleSheet.create({
   inputRow: {
     flexDirection: "row",
     alignItems: "center",
-    borderColor: "#CBD5C2",
+    borderColor: "#B7C4AB",
     backgroundColor: c.white,
-    borderRadius: 7,
   },
   focused: {
     borderColor: "#64834B",
