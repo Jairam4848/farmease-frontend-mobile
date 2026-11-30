@@ -101,7 +101,7 @@ export function WildlifeNotificationBridge() {
       !ready ||
       !account?.complete ||
       !navigation?.key ||
-      (group !== "(tabs)" && group !== "(home)")
+      (group !== "(tabs)" && group !== "(home)" && group !== "(farm)")
     )
       return;
     if (lastHandled.current !== pending.requestId) {

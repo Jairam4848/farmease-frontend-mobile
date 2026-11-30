@@ -12,6 +12,7 @@ import {
   FarmReveal,
 } from "@/features/dashboard/components/FarmMotion";
 import { FarmTaskForm } from "@/features/dashboard/components/FarmTaskForm";
+import { FarmBrandHeader } from "@/features/dashboard/components/FarmWorkspaceUI";
 import { useDemoFarm, type FarmTask } from "@/features/dashboard/demo-store";
 import {
   formatTaskDate,
@@ -19,6 +20,7 @@ import {
   isTaskOnDate,
 } from "@/features/dashboard/task-schedule";
 import { farmColors as c, farmSerif } from "@/features/dashboard/theme";
+import { useOnboardingFlow } from "@/features/onboarding/flow-context";
 
 import { ActivityDateRail } from "../components/ActivityDateRail";
 import {
@@ -42,11 +44,17 @@ const taskNotes: Record<string, string> = {
 };
 
 export function ActivitiesScreen() {
+  const { add } = useLocalSearchParams<{ add?: string }>();
+  const { account } = useOnboardingFlow();
   const { tasks, toggleTask, addTask } = useDemoFarm();
   const [filter, setFilter] = useState<AgendaSelection>("All");
   const [addingDate, setAddingDate] = useState<string | null>(null);
   const dates = getUpcomingTaskDates();
   const today = dates[0].key;
+  const activityDate = addingDate ?? (add === "1" ? today : null);
+  const fields = account?.parcels.map(
+    (parcel) => `${parcel.name} · ${parcel.crop}`,
+  );
   const selectedDate =
     typeof filter === "object"
       ? filter.date
@@ -72,8 +80,14 @@ export function ActivitiesScreen() {
     setFilter(date === today ? "Today" : { date });
   }
 
+  function closeAdd() {
+    setAddingDate(null);
+    if (add === "1") router.setParams({ add: undefined });
+  }
+
   return (
     <HomeDestination>
+      <FarmBrandHeader />
       <View style={s.summary}>
         <Text accessibilityRole="header" style={s.summaryTitle}>
           Farm agenda
@@ -207,8 +221,8 @@ export function ActivitiesScreen() {
 
       <DashboardModal
         title="Add farm activity"
-        visible={addingDate !== null}
-        onClose={() => setAddingDate(null)}
+        visible={activityDate !== null}
+        onClose={closeAdd}
       >
         <View style={common.section}>
           <Text accessibilityRole="header" style={s.taskTitle}>
@@ -216,21 +230,22 @@ export function ActivitiesScreen() {
           </Text>
           <ActivityDateRail
             dates={dates}
-            selected={addingDate ?? undefined}
+            selected={activityDate ?? undefined}
             label="Choose an activity date"
             onSelect={setAddingDate}
           />
-          {addingDate && (
-            <Text style={common.small}>{formatTaskDate(addingDate)}</Text>
+          {activityDate && (
+            <Text style={common.small}>{formatTaskDate(activityDate)}</Text>
           )}
         </View>
         <FarmTaskForm
           specificDate
+          fields={fields}
           onSave={(task) => {
-            if (!addingDate) return;
-            addTask({ ...task, date: addingDate });
-            selectDate(addingDate);
-            setAddingDate(null);
+            if (!activityDate) return;
+            addTask({ ...task, date: activityDate });
+            selectDate(activityDate);
+            closeAdd();
           }}
         />
       </DashboardModal>
@@ -246,6 +261,7 @@ export function ActivityDetailsScreen() {
   if (!task) {
     return (
       <HomeDestination>
+        <FarmBrandHeader />
         <Text accessibilityRole="header" style={common.title}>
           Activity unavailable
         </Text>
@@ -274,6 +290,7 @@ function TaskDetail({
   const note = taskNotes[task.id];
   return (
     <HomeDestination>
+      <FarmBrandHeader />
       <View style={common.section}>
         <View style={s.detailIcon}>
           <FarmIcon name="clipboard" size={24} color={c.forest} />

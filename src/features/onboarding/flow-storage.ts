@@ -1,6 +1,13 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 
+import {
+  farmRecordKinds,
+  isFarmDate,
+  type FarmCrop,
+  type FarmRecord,
+} from "@/features/farm/farm-model";
+
 import { type FarmerAccount } from "./flow-model";
 
 const storageKey = "farmease.device-demo.v1";
@@ -16,6 +23,40 @@ export const initialSnapshot: FlowSnapshot = {
   activePhone: null,
   accounts: {},
 };
+
+function isFarmCrop(value: unknown): value is FarmCrop {
+  if (!value || typeof value !== "object") return false;
+  const crop = value as FarmCrop;
+  return (
+    typeof crop.id === "string" &&
+    typeof crop.parcelId === "string" &&
+    typeof crop.name === "string" &&
+    typeof crop.variety === "string" &&
+    typeof crop.irrigationMethod === "string" &&
+    typeof crop.seedInfo === "string" &&
+    Number.isFinite(crop.acres) &&
+    crop.acres > 0 &&
+    isFarmDate(crop.sowDate) &&
+    isFarmDate(crop.harvestDate) &&
+    crop.sowDate <= crop.harvestDate
+  );
+}
+
+function isFarmRecord(value: unknown): value is FarmRecord {
+  if (!value || typeof value !== "object") return false;
+  const record = value as FarmRecord;
+  return (
+    typeof record.id === "string" &&
+    farmRecordKinds.includes(record.kind) &&
+    typeof record.title === "string" &&
+    typeof record.notes === "string" &&
+    isFarmDate(record.date) &&
+    (record.parcelId === undefined || typeof record.parcelId === "string") &&
+    (record.cropId === undefined || typeof record.cropId === "string") &&
+    (record.amount === undefined ||
+      (Number.isFinite(record.amount) && record.amount >= 0))
+  );
+}
 
 function isAccount(value: unknown): value is FarmerAccount {
   if (!value || typeof value !== "object") return false;
@@ -68,6 +109,12 @@ export async function loadFlowSnapshot(): Promise<FlowSnapshot> {
                     Boolean(account.personal) &&
                     account.parcels.length > 0,
                   locationEnabled: account.locationEnabled === true,
+                  farmCrops: Array.isArray(account.farmCrops)
+                    ? account.farmCrops.filter(isFarmCrop)
+                    : [],
+                  farmRecords: Array.isArray(account.farmRecords)
+                    ? account.farmRecords.filter(isFarmRecord)
+                    : [],
                 },
               ],
             ]

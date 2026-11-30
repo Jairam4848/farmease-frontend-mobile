@@ -29,6 +29,7 @@ export const dashboardPageMaxWidth = 560;
 
 export function DashboardPage({
   children,
+  toolbar,
   title,
   accent,
   eyebrow = "YOUR FARM, IN FOCUS",
@@ -37,6 +38,7 @@ export function DashboardPage({
   contentSpacing,
 }: {
   children: ReactNode;
+  toolbar?: ReactNode;
   title?: string;
   accent?: string;
   eyebrow?: string;
@@ -74,6 +76,7 @@ export function DashboardPage({
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
+        {toolbar}
         {title && (
           <View>
             <View style={s.topLine}>
@@ -170,11 +173,13 @@ export function DashboardModal({
   visible,
   onClose,
   children,
+  compact = false,
 }: {
   title: string;
   visible: boolean;
   onClose: () => void;
   children: ReactNode;
+  compact?: boolean;
 }) {
   const reduced = useFarmReducedMotion();
   return (
@@ -195,9 +200,9 @@ export function DashboardModal({
           accessibilityRole="button"
           accessibilityLabel="Close dialog"
         />
-        <SafeAreaView style={s.modalSheet} edges={["bottom"]}>
-          <View style={s.modalHeader}>
-            <Text accessibilityRole="header" style={s.sectionTitle}>
+        <SafeAreaView style={[s.modalSheet, compact && s.compactModalSheet]} edges={["bottom"]}>
+          <View style={[s.modalHeader, compact && s.compactModalHeader]}>
+            <Text accessibilityRole="header" style={[s.sectionTitle, compact && s.compactModalTitle]}>
               {title}
             </Text>
             <FarmPressable
@@ -211,10 +216,10 @@ export function DashboardModal({
           </View>
           <ScrollView
             keyboardShouldPersistTaps="handled"
-            contentContainerStyle={s.modalBody}
+            contentContainerStyle={[s.modalBody, compact && s.compactModalBody]}
           >
             {visible && (
-              <FarmReveal key={title} style={s.modalContent}>
+              <FarmReveal key={title} style={[s.modalContent, compact && s.compactModalContent]}>
                 {children}
               </FarmReveal>
             )}
@@ -434,6 +439,11 @@ const s = StyleSheet.create({
   },
   modalBody: { paddingBottom: 25 },
   modalContent: { gap: 17 },
+  compactModalSheet: { paddingHorizontal: 12, paddingTop: 6, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
+  compactModalHeader: { marginBottom: 6 },
+  compactModalTitle: { fontSize: 19, fontWeight: "600" },
+  compactModalBody: { paddingBottom: 12 },
+  compactModalContent: { gap: 9 },
   inputLabel: { ...inputStyles.label, color: c.ink },
   inputRow: {
     ...inputStyles.frame,

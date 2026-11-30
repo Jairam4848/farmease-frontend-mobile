@@ -1,4 +1,11 @@
 import { requestForegroundPermissionsAsync } from "expo-location";
+import { getLocalDateKey } from "@/features/dashboard/task-schedule";
+import {
+  farmRecordKinds,
+  isFarmDate,
+  type FarmCropInput,
+  type FarmRecordInput,
+} from "@/features/farm/farm-model";
 import {
   createContext,
   type ReactNode,
@@ -60,6 +67,8 @@ type OnboardingFlow = {
   savePersonal: (info: PersonalInfo) => Promise<void>;
   saveParcel: (parcel: LandParcelInput, id?: string) => Promise<void>;
   removeParcel: (id: string) => Promise<void>;
+  saveFarmCrop: (input: FarmCropInput) => Promise<void>;
+  saveFarmRecord: (input: FarmRecordInput) => Promise<void>;
   finishSetup: (requestLocation: boolean) => Promise<void>;
   updateProfile: (name: string, location: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -255,6 +264,12 @@ export function OnboardingFlowProvider({ children }: { children: ReactNode }) {
       name: parcel.name.trim(),
       crop: parcel.crop.trim(),
       location: parcel.location.trim(),
+      ...(parcel.soilType !== undefined
+        ? { soilType: parcel.soilType.trim() }
+        : {}),
+      ...(parcel.irrigationSource !== undefined
+        ? { irrigationSource: parcel.irrigationSource.trim() }
+        : {}),
     };
     if (
       !clean.name ||
@@ -272,28 +287,133 @@ export function OnboardingFlowProvider({ children }: { children: ReactNode }) {
         throw new Error("Add your personal information first.");
       if (id && !current.parcels.some((item) => item.id === id))
         throw new Error("This parcel is no longer available.");
+      if (
+        id &&
+        current.farmCrops?.some(
+          (crop) => crop.parcelId === id && crop.acres > clean.acres,
+        )
+      )
+        throw new Error(
+          "The area cannot be smaller than a crop already registered on this land.",
+        );
+      const parcelId = id ?? `parcel-${Date.now()}-${current.parcels.length}`;
+      const history = current.farmRecords ?? [];
       return {
         ...current,
         parcels: id
           ? current.parcels.map((item) =>
-              item.id === id ? { ...clean, id } : item,
+              item.id === id ? { ...item, ...clean, id } : item,
             )
           : [
               ...current.parcels,
               {
                 ...clean,
-                id: `parcel-${Date.now()}-${current.parcels.length}`,
+                id: parcelId,
               },
             ],
+        farmRecords: [
+          ...history,
+          {
+            id: `land-history-${Date.now()}-${history.length}`,
+            kind: "land-history",
+            title: id ? "Land details updated" : "Land registered",
+            date: getLocalDateKey(),
+            notes: `${clean.name} · ${clean.acres} acres · ${clean.crop} · ${clean.location}`,
+            parcelId,
+          },
+        ],
       };
     });
   }
 
   function removeParcel(id: string) {
-    return updateAccount((current) => ({
-      ...current,
-      parcels: current.parcels.filter((parcel) => parcel.id !== id),
-    }));
+    return updateAccount((current) => {
+      const parcels = current.parcels.filter((parcel) => parcel.id !== id);
+      if (current.complete && !parcels.length)
+        throw new Error("Keep at least one registered parcel.");
+      if (current.farmCrops?.some((crop) => crop.parcelId === id))
+        throw new Error("This parcel has registered crops.");
+      return { ...current, parcels };
+    });
+  }
+
+  function saveFarmCrop(input: FarmCropInput) {
+    const crop = {
+      ...input,
+      name: input.name.trim(),
+      variety: input.variety.trim(),
+      irrigationMethod: input.irrigationMethod.trim(),
+      seedInfo: input.seedInfo.trim(),
+    };
+    if (!crop.name || !Number.isFinite(crop.acres) || crop.acres <= 0)
+      throw new Error("Enter a crop and cultivation area greater than zero.");
+    if (
+      !isFarmDate(crop.sowDate) ||
+      !isFarmDate(crop.harvestDate) ||
+      crop.harvestDate < crop.sowDate
+    )
+      throw new Error("Enter valid sowing and harvest dates in order.");
+    return updateAccount((current) => {
+      const parcel = current.parcels.find((item) => item.id === crop.parcelId);
+      if (!parcel) throw new Error("Select registered land for this crop.");
+      if (crop.acres > parcel.acres)
+        throw new Error("Cultivation area exceeds the selected land area.");
+      const crops = current.farmCrops ?? [];
+      const records = current.farmRecords ?? [];
+      const id = `crop-${Date.now()}-${crops.length}`;
+      return {
+        ...current,
+        farmCrops: [...crops, { ...crop, id }],
+        farmRecords: [
+          ...records,
+          {
+            id: `land-history-${Date.now()}-${records.length}`,
+            kind: "land-history",
+            title: "Crop registered",
+            date: getLocalDateKey(),
+            notes: `${crop.name} · ${crop.acres} acres`,
+            cropId: id,
+            parcelId: crop.parcelId,
+          },
+        ],
+      };
+    });
+  }
+
+  function saveFarmRecord(input: FarmRecordInput) {
+    const record = {
+      ...input,
+      title: input.title.trim(),
+      notes: input.notes.trim(),
+    };
+    if (
+      !farmRecordKinds.includes(record.kind) ||
+      !record.title ||
+      !isFarmDate(record.date)
+    )
+      throw new Error("Enter a record title and valid date.");
+    if (
+      record.amount !== undefined &&
+      (!Number.isFinite(record.amount) || record.amount < 0)
+    )
+      throw new Error("Enter a nonnegative amount.");
+    return updateAccount((current) => {
+      const crop = current.farmCrops?.find((item) => item.id === record.cropId);
+      if (record.cropId && !crop) throw new Error("Select a registered crop.");
+      if (crop && record.parcelId && crop.parcelId !== record.parcelId)
+        throw new Error("Select the parcel that contains this crop.");
+      const parcelId = record.parcelId ?? crop?.parcelId;
+      if (parcelId && !current.parcels.some((parcel) => parcel.id === parcelId))
+        throw new Error("Select registered land for this record.");
+      const records = current.farmRecords ?? [];
+      return {
+        ...current,
+        farmRecords: [
+          ...records,
+          { ...record, parcelId, id: `record-${Date.now()}-${records.length}` },
+        ],
+      };
+    });
   }
 
   function finishSetup(requestLocation: boolean) {
@@ -361,6 +481,8 @@ export function OnboardingFlowProvider({ children }: { children: ReactNode }) {
         savePersonal,
         saveParcel,
         removeParcel,
+        saveFarmCrop,
+        saveFarmRecord,
         finishSetup,
         updateProfile,
         signOut,

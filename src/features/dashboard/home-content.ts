@@ -25,8 +25,8 @@ export const featureDetails = {
     title: "Crop Rotation",
     message:
       "Use your My Farm records to review what grew in each field this season and plan what to plant next.",
-    action: "Review my crops",
-    href: farmRoute,
+    action: "Open crop rotation",
+    href: "/(farm)/rotation",
   },
   community: {
     title: "Community Forum",
@@ -39,8 +39,8 @@ export const featureDetails = {
     title: "Irrigation Management",
     message:
       "Review field activities and record your soil moisture check in My Farm.",
-    action: "View farm activities",
-    href: farmRoute,
+    action: "Open irrigation management",
+    href: "/(farm)/irrigation",
   },
 } as const;
 
@@ -123,7 +123,7 @@ export const quickAccess: QuickAccessItem[] = [
     label: "Crop Management",
     icon: "sprout",
     background: c.sage,
-    destination: farmRoute,
+    destination: "/(farm)/crops",
   },
   {
     label: "Crop Rotation",
@@ -177,7 +177,7 @@ export const quickAccess: QuickAccessItem[] = [
     label: "Crop Protection",
     icon: "shield",
     background: c.sage,
-    destination: serviceRoute("Crop care"),
+    destination: "/(farm)/protection",
   },
   {
     label: "Weather Reports",

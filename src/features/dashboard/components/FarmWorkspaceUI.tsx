@@ -2,11 +2,19 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 
+import { useDemoFarm } from "../demo-store";
 import { farmColors as c, farmSerif } from "../theme";
 import { FarmIcon, type FarmIconName } from "./FarmIcon";
 import { FarmPressable } from "./FarmMotion";
 
 const avatar = require("../../../../assets/images/home/farmer.jpg");
+
+export function FarmBrandHeader() {
+  const { tasks } = useDemoFarm();
+  const pendingCount = tasks.filter((task) => !task.done).length;
+
+  return <FarmToolbar title="FarmEase" pendingCount={pendingCount} />;
+}
 
 export function FarmToolbar({
   title,

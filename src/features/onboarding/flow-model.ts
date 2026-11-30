@@ -1,3 +1,5 @@
+import { type FarmCrop, type FarmRecord } from "@/features/farm/farm-model";
+
 export const DEMO_OTP = "246810";
 export const MAX_OTP_ATTEMPTS = 5;
 
@@ -32,6 +34,8 @@ export type LandParcelInput = {
   acres: number;
   location: string;
   tenure: "Owned" | "Leased" | "Shared";
+  soilType?: string;
+  irrigationSource?: string;
 };
 
 export type LandParcel = LandParcelInput & { id: string };
@@ -40,6 +44,8 @@ export type FarmerAccount = {
   phone: string;
   personal: PersonalInfo | null;
   parcels: LandParcel[];
+  farmCrops?: FarmCrop[];
+  farmRecords?: FarmRecord[];
   complete: boolean;
   locationEnabled: boolean;
   profileLocation?: string;

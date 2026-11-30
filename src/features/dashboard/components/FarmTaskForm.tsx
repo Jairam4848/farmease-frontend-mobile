@@ -59,10 +59,12 @@ function TaskChoices({
 export function FarmTaskForm({
   initialField = generalActivity,
   specificDate = false,
+  fields,
   onSave,
 }: {
   initialField?: string;
   specificDate?: boolean;
+  fields?: string[];
   onSave: (task: TaskDraft) => void;
 }) {
   const [title, setTitle] = useState("");
@@ -97,7 +99,7 @@ export function FarmTaskForm({
       />
       <TaskChoices
         label="Field"
-        options={taskFields}
+        options={fields ? [generalActivity, ...fields] : taskFields}
         value={crop}
         onChange={setCrop}
       />

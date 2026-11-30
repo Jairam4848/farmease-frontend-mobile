@@ -12,6 +12,7 @@ import {
   dashboardStyles as ui,
 } from "../components/DashboardUI";
 import { FarmIcon } from "../components/FarmIcon";
+import { FarmToolbar } from "../components/FarmWorkspaceUI";
 import { useDemoFarm } from "../demo-store";
 import { farmColors as c } from "../theme";
 
@@ -20,6 +21,7 @@ export function NotificationsScreen() {
   const pending = tasks.filter((task) => !task.done);
   return (
     <DashboardPage
+      toolbar={<FarmToolbar title="FarmEase" pendingCount={pending.length} />}
       title="A gentle"
       accent="reminder."
       eyebrow="FARM REMINDERS / KEEP GROWING"

@@ -55,6 +55,7 @@ function RootStack() {
       <Stack.Protected guard={ready && Boolean(account?.complete)}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="(home)" options={{ headerShown: false }} />
+        <Stack.Screen name="(farm)" options={{ headerShown: false }} />
         <Stack.Screen name="settings/index" />
         <Stack.Screen name="products/index" />
         <Stack.Screen name="products/[id]" />
