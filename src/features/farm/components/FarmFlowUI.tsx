@@ -27,6 +27,7 @@ export function FarmPage({
   tab?: boolean;
 }) {
   const insets = useSafeAreaInsets();
+  const showHeading = !tab || Boolean(title || detail);
   return (
     <SafeAreaView style={s.screen} edges={["left", "right", "top", "bottom"]}>
       <StatusBar style="dark" />
@@ -45,30 +46,32 @@ export function FarmPage({
           ]}
         >
           <FarmBrandHeader />
-          <View style={s.heading}>
-            {!tab && (
-              <FarmPressable
-                accessibilityRole="button"
-                accessibilityLabel="Back"
-                style={s.back}
-                onPress={() =>
-                  router.canGoBack()
-                    ? router.back()
-                    : router.replace("/(tabs)/farm")
-                }
-              >
-                <FarmIcon name="back" size={17} />
-              </FarmPressable>
-            )}
-            <View style={s.copy}>
-              {!!title && (
-                <Text accessibilityRole="header" style={s.title}>
-                  {title}
-                </Text>
+          {showHeading && (
+            <View style={s.heading}>
+              {!tab && (
+                <FarmPressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Back"
+                  style={s.back}
+                  onPress={() =>
+                    router.canGoBack()
+                      ? router.back()
+                      : router.replace("/(tabs)/farm")
+                  }
+                >
+                  <FarmIcon name="back" size={17} />
+                </FarmPressable>
               )}
-              {!!detail && <Text style={farmFlowStyles.small}>{detail}</Text>}
+              <View style={s.copy}>
+                {!!title && (
+                  <Text accessibilityRole="header" style={s.title}>
+                    {title}
+                  </Text>
+                )}
+                {!!detail && <Text style={farmFlowStyles.small}>{detail}</Text>}
+              </View>
             </View>
-          </View>
+          )}
           {children}
         </ScrollView>
       </KeyboardAvoidingView>
