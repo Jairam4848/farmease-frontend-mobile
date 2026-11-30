@@ -10,10 +10,10 @@ import { type LandParcel } from "@/features/onboarding/flow-model";
 import {
   FarmAction,
   FarmBlock,
-  FarmPage,
   farmFlowStyles as ui,
 } from "../components/FarmFlowUI";
 import { FarmChoiceRows } from "../components/FarmChoiceRows";
+import { FarmFormSheet } from "../components/FarmFormSheet";
 import { isFarmDate, type FarmCropInput } from "../farm-model";
 import { formatAcres } from "../field-format";
 
@@ -51,7 +51,7 @@ export function CropAddScreen() {
   const parcels = account?.parcels ?? [];
   if (!parcels.length) {
     return (
-      <FarmPage title="Add crop">
+      <FarmFormSheet title="Add crop" fallback="/(farm)/crops">
         <Text style={ui.body}>
           Register the land parcel where you’re growing this crop.
         </Text>
@@ -59,7 +59,7 @@ export function CropAddScreen() {
           label="Add land parcel"
           onPress={() => router.push("/(farm)/land-edit")}
         />
-      </FarmPage>
+      </FarmFormSheet>
     );
   }
   return (
@@ -134,11 +134,13 @@ function CropForm({
     setDraft((current) => ({ ...current, [field]: value }));
   }
 
+  const hasFieldErrors = Object.values(fieldErrors).some(Boolean);
+
   async function submit() {
     if (busy) return;
     setAttempted(true);
     setError("");
-    if (acres === null || Object.values(fieldErrors).some(Boolean)) return;
+    if (acres === null || hasFieldErrors) return;
     try {
       Keyboard.dismiss();
       await save({ ...draft, acres, sowDate, harvestDate });
@@ -153,7 +155,19 @@ function CropForm({
   }
 
   return (
-    <FarmPage title="Add crop">
+    <FarmFormSheet
+      title="Add crop"
+      fallback="/(farm)/crops"
+      busy={busy}
+      error={
+        error ||
+        (attempted && hasFieldErrors ? "Check the highlighted fields." : undefined)
+      }
+      action={{
+        label: busy ? "Saving crop…" : "Save crop",
+        onPress: () => void submit(),
+      }}
+    >
       <FarmBlock title="Land parcel">
         <FarmChoiceRows
           label="Select land parcel"
@@ -224,16 +238,6 @@ function CropForm({
           onChangeText={(value) => update("seedInfo", value)}
         />
       </FarmBlock>
-      {error ? (
-        <Text accessibilityRole="alert" style={[ui.body, { color: c.error }]}>
-          {error}
-        </Text>
-      ) : null}
-      <FarmAction
-        label={busy ? "Saving crop…" : "Save crop"}
-        disabled={busy}
-        onPress={() => void submit()}
-      />
-    </FarmPage>
+    </FarmFormSheet>
   );
 }

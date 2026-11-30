@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Keyboard, Text } from "react-native";
+import { Keyboard } from "react-native";
 
 import { FarmInput } from "@/features/dashboard/components/DashboardUI";
-import { farmColors as c, positiveNumber } from "@/features/dashboard/theme";
+import { positiveNumber } from "@/features/dashboard/theme";
 import { SetupChoices } from "@/features/onboarding/components/SetupUI";
 import { useOnboardingFlow } from "@/features/onboarding/flow-context";
 import {
@@ -11,12 +11,8 @@ import {
   type LandParcelInput,
 } from "@/features/onboarding/flow-model";
 
-import {
-  FarmAction,
-  FarmBlock,
-  FarmPage,
-  farmFlowStyles as ui,
-} from "../components/FarmFlowUI";
+import { FarmAction, FarmBlock } from "../components/FarmFlowUI";
+import { FarmFormSheet } from "../components/FarmFormSheet";
 
 const tenures = ["Owned", "Leased", "Shared"] as const;
 const fields = [
@@ -70,12 +66,12 @@ export function LandEditScreen() {
   const parcel = account?.parcels.find((item) => item.id === id);
   if (id && !parcel) {
     return (
-      <FarmPage title="Land parcel unavailable">
+      <FarmFormSheet title="Land parcel unavailable" fallback="/(farm)/lands">
         <FarmAction
           label="Open My Lands"
           onPress={() => router.dismissTo("/(farm)/lands")}
         />
-      </FarmPage>
+      </FarmFormSheet>
     );
   }
   return (
@@ -121,11 +117,13 @@ function LandForm({
     crop: draft.crop.trim() ? undefined : "Enter the crop or Fallow.",
   };
 
+  const hasFieldErrors = Object.values(fieldErrors).some(Boolean);
+
   async function submit() {
     if (busy) return;
     setAttempted(true);
     setError("");
-    if (acres === null || Object.values(fieldErrors).some(Boolean)) return;
+    if (acres === null || hasFieldErrors) return;
     try {
       Keyboard.dismiss();
       await save({ ...draft, acres, tenure }, parcel?.id);
@@ -144,7 +142,19 @@ function LandForm({
   }
 
   return (
-    <FarmPage title={parcel ? "Edit land details" : "Add land parcel"}>
+    <FarmFormSheet
+      title={parcel ? "Edit land details" : "Add land parcel"}
+      fallback="/(farm)/lands"
+      busy={busy}
+      error={
+        error ||
+        (attempted && hasFieldErrors ? "Check the highlighted fields." : undefined)
+      }
+      action={{
+        label: busy ? "Saving parcel…" : "Save parcel",
+        onPress: () => void submit(),
+      }}
+    >
       <FarmBlock>
         {fields.map((field) => (
           <FarmInput
@@ -169,16 +179,6 @@ function LandForm({
           onChange={setTenure}
         />
       </FarmBlock>
-      {error ? (
-        <Text accessibilityRole="alert" style={[ui.body, { color: c.error }]}>
-          {error}
-        </Text>
-      ) : null}
-      <FarmAction
-        label={busy ? "Saving parcel…" : "Save parcel"}
-        disabled={busy}
-        onPress={() => void submit()}
-      />
-    </FarmPage>
+    </FarmFormSheet>
   );
 }
