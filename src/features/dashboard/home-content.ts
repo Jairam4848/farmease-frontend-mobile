@@ -5,7 +5,6 @@ import { farmColors as c } from "./theme";
 
 export const farmRoute = "/(tabs)/farm";
 export const marketRoute = "/(tabs)/market";
-export const farmDetailsRoute = "/(home)/farm-details";
 export const farmActivitiesRoute = "/(home)/activities";
 export const farmActivityDetailsRoute = "/(home)/activities/[id]";
 export const weatherRoute = "/(home)/weather";

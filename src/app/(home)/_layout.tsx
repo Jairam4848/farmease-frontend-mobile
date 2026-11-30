@@ -15,7 +15,6 @@ export default function HomeDetailsLayout() {
         headerShadowVisible: false,
       }}
     >
-      <Stack.Screen name="farm-details" options={{ title: "Farm details" }} />
       <Stack.Screen
         name="activities/index"
         options={{ title: "Activity calendar" }}

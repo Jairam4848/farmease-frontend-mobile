@@ -37,7 +37,8 @@ export function FarmTabBar({ state, navigation, descriptors }: TabBarProps) {
   const positioned = useRef(false);
   const previousWidth = useRef(0);
   const activeRoute = state.routes[state.index]?.name;
-  const activeIndex = tabs.findIndex((tab) => tab.route === activeRoute);
+  const selectedRoute = activeRoute === "farm-details" ? "index" : activeRoute;
+  const activeIndex = tabs.findIndex((tab) => tab.route === selectedRoute);
   const slotWidth =
     Math.max(0, width - (DOCK_PADDING + DOCK_BORDER) * 2) / tabs.length;
 
@@ -91,7 +92,8 @@ export function FarmTabBar({ state, navigation, descriptors }: TabBarProps) {
             (candidate) => candidate.name === item.route,
           );
           if (!route) return null;
-          const selected = state.routes[state.index]?.key === route.key;
+          const focused = activeRoute === route.name;
+          const selected = selectedRoute === route.name;
           return (
             <FarmPressable
               key={route.key}
@@ -106,7 +108,7 @@ export function FarmTabBar({ state, navigation, descriptors }: TabBarProps) {
                   target: route.key,
                   canPreventDefault: true,
                 });
-                if (!selected && !event.defaultPrevented)
+                if (!focused && !event.defaultPrevented)
                   navigation.navigate(route.name, route.params);
               }}
               onLongPress={() =>

@@ -2,6 +2,7 @@ import { router, type Href } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
+import { FarmDetailsContent } from "@/features/home/components/FarmDetailsContent";
 import { weatherSample } from "@/features/home/weather-content";
 import { useOnboardingFlow } from "@/features/onboarding/flow-context";
 
@@ -31,7 +32,7 @@ import { useDemoFarm } from "../demo-store";
 import {
   farmActivitiesRoute,
   farmActivityDetailsRoute,
-  farmDetailsRoute,
+  farmRoute,
   featureDetails,
   quickAccess,
   weatherRoute,
@@ -43,7 +44,7 @@ import { farmColors as c } from "../theme";
 
 const pageSpacing = { horizontalPadding: 18, topPadding: 12, sectionGap: 21 };
 
-type Sheet = FeatureDetail | "features" | "guide" | "tasks";
+type Sheet = FeatureDetail | "features" | "guide" | "tasks" | "farm-details";
 
 export function DashboardScreen() {
   const { account } = useOnboardingFlow();
@@ -55,7 +56,11 @@ export function DashboardScreen() {
   const today = getLocalDateKey();
   const nextTask = pending.find((task) => isTaskOnDate(task, today, today));
   const detail =
-    sheet && sheet !== "features" && sheet !== "guide" && sheet !== "tasks"
+    sheet &&
+    sheet !== "features" &&
+    sheet !== "guide" &&
+    sheet !== "tasks" &&
+    sheet !== "farm-details"
       ? featureDetails[sheet]
       : null;
   const sheetTitle =
@@ -65,7 +70,9 @@ export function DashboardScreen() {
         ? (guide?.title ?? "Field guide")
         : sheet === "tasks"
           ? "Next farm task"
-          : detail?.title;
+          : sheet === "farm-details"
+            ? "Farm details"
+            : detail?.title;
 
   function closeSheet() {
     setSheet(null);
@@ -90,7 +97,7 @@ export function DashboardScreen() {
       <FarmToolbar title="FarmEase" pendingCount={pending.length} />
       <HomeFarmOverview
         parcels={account?.parcels ?? []}
-        onDetails={() => router.navigate(farmDetailsRoute)}
+        onDetails={() => setSheet("farm-details")}
       />
 
       <FarmReveal style={s.section} delay={65} animateLayout>
@@ -162,7 +169,11 @@ export function DashboardScreen() {
         title={sheetTitle ?? ""}
         visible={sheet !== null}
         onClose={closeSheet}
+        compact={sheet === "farm-details"}
       >
+        {sheet === "farm-details" && (
+          <FarmDetailsContent onOpenFarm={() => navigate(farmRoute)} />
+        )}
         {sheet === "tasks" && (
           <>
             {nextTask ? (
