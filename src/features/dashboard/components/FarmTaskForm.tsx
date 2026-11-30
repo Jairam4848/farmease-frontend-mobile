@@ -14,6 +14,7 @@ const taskFields = [
   ...crops.map(({ name, field }) => `${name} · ${field}`),
 ];
 const taskTimes = ["Morning", "Afternoon", "This week"];
+const dailyTimes = taskTimes.slice(0, 2);
 
 function TaskChoices({
   label,
@@ -57,9 +58,11 @@ function TaskChoices({
 
 export function FarmTaskForm({
   initialField = generalActivity,
+  specificDate = false,
   onSave,
 }: {
   initialField?: string;
+  specificDate?: boolean;
   onSave: (task: TaskDraft) => void;
 }) {
   const [title, setTitle] = useState("");
@@ -99,8 +102,8 @@ export function FarmTaskForm({
         onChange={setCrop}
       />
       <TaskChoices
-        label="When"
-        options={taskTimes}
+        label={specificDate ? "Time of day" : "When"}
+        options={specificDate ? dailyTimes : taskTimes}
         value={time}
         onChange={setTime}
       />

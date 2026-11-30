@@ -1,5 +1,9 @@
 import { Text, View } from "react-native";
 import { router } from "expo-router";
+import {
+  wildlifeIncident,
+  wildlifeIncidentRoute,
+} from "@/features/home/alert-content";
 
 import {
   DashboardPage,
@@ -23,6 +27,16 @@ export function NotificationsScreen() {
       <Text style={ui.body}>
         A few small things to keep your season moving.
       </Text>
+      <View style={ui.card}>
+        <Text style={ui.title}>{wildlifeIncident.title}</Text>
+        <Text style={ui.body}>Sample crop protection alert · After dark</Text>
+        <FarmButton
+          title="Open incident"
+          onPress={() =>
+            router.navigate(wildlifeIncidentRoute(wildlifeIncident.id))
+          }
+        />
+      </View>
       {pending.length === 0 ? (
         <View style={ui.card}>
           <FarmIcon name="check" color={c.forest} size={30} />
@@ -47,8 +61,8 @@ export function NotificationsScreen() {
         onPress={() => router.navigate("/(tabs)/farm")}
       />
       <DemoNote>
-        These reminders come from your demo tasks. Push notifications are not
-        connected.
+        Task reminders reflect your demo activities. The wildlife alert is a
+        sample incident.
       </DemoNote>
     </DashboardPage>
   );

@@ -32,6 +32,7 @@ export type FarmTask = {
   title: string;
   crop: string;
   time: string;
+  date?: string;
   done: boolean;
 };
 export type Listing = {
@@ -104,11 +105,25 @@ type DemoState = {
 
 const DemoContext = createContext<DemoState | null>(null);
 
-export function DemoFarmProvider({ children }: { children: ReactNode }) {
+export function DemoFarmProvider({
+  children,
+  accountKey,
+}: {
+  children: ReactNode;
+  accountKey?: string;
+}) {
+  const [workspace, setWorkspace] = useState(accountKey);
   const [tasks, setTasks] = useState(initialTasks);
   const [listings, setListings] = useState(initialListings);
   const [savedListingIds, setSavedListingIds] = useState<string[]>([]);
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
+  if (workspace !== accountKey) {
+    setWorkspace(accountKey);
+    setTasks(initialTasks);
+    setListings(initialListings);
+    setSavedListingIds([]);
+    setEnquiries([]);
+  }
   return (
     <DemoContext
       value={{
@@ -124,7 +139,11 @@ export function DemoFarmProvider({ children }: { children: ReactNode }) {
           ),
         addTask: (task) =>
           setTasks((current) => [
-            { ...task, id: `task-${Date.now()}-${current.length}`, done: false },
+            {
+              ...task,
+              id: `task-${Date.now()}-${current.length}`,
+              done: false,
+            },
             ...current,
           ]),
         toggleSavedListing: (id) =>

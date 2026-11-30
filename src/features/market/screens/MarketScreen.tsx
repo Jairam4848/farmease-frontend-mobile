@@ -56,7 +56,10 @@ type Panel =
 const browseCategories = [allProduce, ...marketCategories];
 
 export function MarketScreen() {
-  const { create } = useLocalSearchParams<{ create?: string }>();
+  const { create, panel: requestedPanel } = useLocalSearchParams<{
+    create?: string;
+    panel?: string;
+  }>();
   const { tasks, listings, addListing, savedListingIds, toggleSavedListing } =
     useDemoFarm();
   const { width, fontScale } = useWindowDimensions();
@@ -90,7 +93,8 @@ export function MarketScreen() {
     panel && typeof panel === "object"
       ? listings.find((listing) => listing.id === panel.listingId)
       : undefined;
-  const showPrices = panel === "prices" && !showForm;
+  const showPrices =
+    (panel === "prices" || requestedPanel === "prices") && !showForm;
   const showFilters = panel === "filters" && !showForm;
   const showShortlist = panel === "shortlist" && !showForm;
   const panelTitle = showForm
@@ -147,7 +151,9 @@ export function MarketScreen() {
   function closePanel() {
     setPanel(null);
     setError(null);
-    if (create === "1") router.setParams({ create: undefined });
+    if (create === "1" || requestedPanel === "prices") {
+      router.setParams({ create: undefined, panel: undefined });
+    }
   }
 
   function saveListing() {

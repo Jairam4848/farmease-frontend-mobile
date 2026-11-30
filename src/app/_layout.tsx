@@ -7,6 +7,8 @@ import {
   useFarmReducedMotion,
 } from "@/features/dashboard/components/FarmMotion";
 import { farmColors } from "@/features/dashboard/theme";
+import { DemoFarmProvider } from "@/features/dashboard/demo-store";
+import { WildlifeNotificationBridge } from "@/features/home/wildlife-notifications";
 import {
   OnboardingFlowProvider,
   useOnboardingFlow,
@@ -16,9 +18,19 @@ export default function RootLayout() {
   return (
     <FarmMotionProvider>
       <OnboardingFlowProvider>
-        <RootStack />
+        <WorkspaceShell />
       </OnboardingFlowProvider>
     </FarmMotionProvider>
+  );
+}
+
+function WorkspaceShell() {
+  const { account } = useOnboardingFlow();
+  return (
+    <DemoFarmProvider accountKey={account?.phone}>
+      <RootStack />
+      <WildlifeNotificationBridge />
+    </DemoFarmProvider>
   );
 }
 
@@ -42,6 +54,7 @@ function RootStack() {
       </Stack.Protected>
       <Stack.Protected guard={ready && Boolean(account?.complete)}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="(home)" options={{ headerShown: false }} />
         <Stack.Screen name="settings/index" />
         <Stack.Screen name="products/index" />
         <Stack.Screen name="products/[id]" />

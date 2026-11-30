@@ -5,6 +5,16 @@ import { farmColors as c } from "./theme";
 
 export const farmRoute = "/(tabs)/farm";
 export const marketRoute = "/(tabs)/market";
+export const farmDetailsRoute = "/(home)/farm-details";
+export const farmActivitiesRoute = "/(home)/activities";
+export const farmActivityDetailsRoute = "/(home)/activities/[id]";
+export const weatherRoute = "/(home)/weather";
+export const buyersRoute = "/(home)/buyers";
+export const assistantRoute = "/(home)/assistant";
+export const marketPricesRoute = {
+  pathname: marketRoute,
+  params: { panel: "prices" },
+} as const;
 
 export function serviceRoute(service: string): Href {
   return { pathname: "/(tabs)/services", params: { service } };
@@ -31,11 +41,6 @@ export const featureDetails = {
       "Review field activities and record your soil moisture check in My Farm.",
     action: "View farm activities",
     href: farmRoute,
-  },
-  weather: {
-    title: "Weather Reports",
-    message:
-      "This sample forecast illustrates how local conditions could appear for Warangal, Telangana. A live forecast is unavailable.",
   },
 } as const;
 
@@ -84,11 +89,34 @@ export type FieldGuide = (typeof fieldGuides)[number];
 
 type QuickAccessItem = {
   label: string;
-  shortcutLabel?: string;
   icon: FarmIconName;
   background: string;
-  destination: Href | { detail: FeatureDetail | "market" | "guide" };
+  destination: Href | { detail: FeatureDetail | "guide" };
 };
+
+export const quickServices = [
+  { label: "Labour", icon: "community", tone: c.sage, id: "Labour" },
+  { label: "Tractor", icon: "tractor", tone: c.peach, id: "Tractor" },
+  { label: "Cold storage", icon: "snow", tone: "#E3ECE0", id: "Storage" },
+  { label: "Transport", icon: "truck", tone: "#F3E4C7", id: "Transport" },
+] as const;
+
+export const smartAlerts = [
+  {
+    category: "Wildlife alerts",
+    detail: "Wild pig activity near a cotton field",
+    icon: "shield",
+    background: "#F7E4D1",
+    href: "/(home)/crop-protection",
+  },
+  {
+    category: "Crop disease alerts",
+    detail: "Leaf spots reported on cotton",
+    icon: "leaf",
+    background: "#E8ECD9",
+    href: "/(home)/crop-health",
+  },
+] as const;
 
 export const quickAccess: QuickAccessItem[] = [
   {
@@ -113,11 +141,10 @@ export const quickAccess: QuickAccessItem[] = [
     label: "Market Price",
     icon: "trend",
     background: c.sage,
-    destination: { detail: "market" },
+    destination: marketPricesRoute,
   },
   {
     label: "Marketplace",
-    shortcutLabel: "Market",
     icon: "cart",
     background: c.peach,
     destination: marketRoute,
@@ -136,21 +163,18 @@ export const quickAccess: QuickAccessItem[] = [
   },
   {
     label: "Irrigation Management",
-    shortcutLabel: "Irrigation",
     icon: "drop",
     background: c.sage,
     destination: { detail: "irrigation" },
   },
   {
     label: "Agricultural Jobs",
-    shortcutLabel: "Farm jobs",
     icon: "briefcase",
     background: c.peach,
     destination: serviceRoute("Labour"),
   },
   {
     label: "Crop Protection",
-    shortcutLabel: "Crop care",
     icon: "shield",
     background: c.sage,
     destination: serviceRoute("Crop care"),
@@ -159,7 +183,7 @@ export const quickAccess: QuickAccessItem[] = [
     label: "Weather Reports",
     icon: "forecast",
     background: c.sage,
-    destination: { detail: "weather" },
+    destination: weatherRoute,
   },
 ];
 
