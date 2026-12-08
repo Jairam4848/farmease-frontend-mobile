@@ -84,6 +84,7 @@ export function AuthField({
             accessibilityRole="button"
             accessibilityLabel={visible ? "Hide password" : "Show password"}
             aria-pressed={visible}
+            hitSlop={{ top: 1, bottom: 1 }}
             disabled={props.editable === false}
             onPress={() => setVisible((current) => !current)}
             onFocus={() => setToggleFocused(true)}
@@ -103,7 +104,7 @@ export function AuthField({
 
 const styles = StyleSheet.create({
   toggle: {
-    minHeight: 44,
+    minHeight: 42.5,
     minWidth: 44,
     alignItems: "center",
     justifyContent: "center",

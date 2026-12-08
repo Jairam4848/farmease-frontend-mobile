@@ -1,4 +1,4 @@
-﻿import { useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   type ScrollView,
   StyleSheet,
@@ -198,7 +198,7 @@ const s = StyleSheet.create({
     gap: 7,
   },
   replyLabel: { color: c.forest, fontSize: 13, fontWeight: "700" },
-  composer: { alignItems: "flex-end", paddingRight: 5, paddingBottom: 5 },
+  composer: { alignItems: "flex-end", paddingRight: 5, paddingBottom: 3.5 },
   input: { minHeight: 44, maxHeight: 110, lineHeight: 21 },
   send: {
     width: 44,
