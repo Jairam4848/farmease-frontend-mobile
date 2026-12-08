@@ -1,5 +1,5 @@
 import { StatusBar } from "expo-status-bar";
-import { type ComponentProps, type ReactNode, useId, useState } from "react";
+import { type ReactNode } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
@@ -8,7 +8,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -17,7 +16,7 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
-import { inputStyles } from "@/components/ui/input-styles";
+import { AppInput, type AppInputProps } from "@/components/ui/AppInput";
 
 import { farmColors as c, farmSerif } from "../theme";
 import { FarmIcon } from "./FarmIcon";
@@ -230,49 +229,8 @@ export function DashboardModal({
   );
 }
 
-export function FarmInput({
-  label,
-  error,
-  style,
-  ...props
-}: ComponentProps<typeof TextInput> & { label: string; error?: string }) {
-  const id = useId();
-  const [focused, setFocused] = useState(false);
-  return (
-    <View style={inputStyles.field}>
-      <Text style={s.inputLabel}>{label}</Text>
-      <View
-        nativeID={`farmease-auth-field-${id}`}
-        style={[
-          s.inputRow,
-          focused && { borderColor: c.forest },
-          !!error && { borderColor: c.error },
-        ]}
-      >
-        <TextInput
-          {...props}
-          nativeID={`farmease-auth-input-${id}`}
-          accessibilityLabel={label}
-          accessibilityHint={error}
-          placeholderTextColor="#8A947F"
-          onFocus={(event) => {
-            setFocused(true);
-            props.onFocus?.(event);
-          }}
-          onBlur={(event) => {
-            setFocused(false);
-            props.onBlur?.(event);
-          }}
-          style={[s.input, props.multiline && inputStyles.multiline, style]}
-        />
-      </View>
-      {error && (
-        <Text accessibilityRole="alert" style={s.error}>
-          {error}
-        </Text>
-      )}
-    </View>
-  );
+export function FarmInput(props: AppInputProps & { label: string }) {
+  return <AppInput {...props} />;
 }
 
 export const dashboardStyles = StyleSheet.create({
@@ -444,16 +402,4 @@ const s = StyleSheet.create({
   compactModalTitle: { fontSize: 19, fontWeight: "600" },
   compactModalBody: { paddingBottom: 12 },
   compactModalContent: { gap: 9 },
-  inputLabel: { ...inputStyles.label, color: c.ink },
-  inputRow: {
-    ...inputStyles.frame,
-    borderColor: c.line,
-    backgroundColor: c.white,
-  },
-  input: {
-    ...inputStyles.text,
-    color: c.ink,
-    outlineWidth: 0,
-  },
-  error: { color: c.error, fontSize: 12 },
 });

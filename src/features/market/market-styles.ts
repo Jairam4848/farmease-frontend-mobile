@@ -21,22 +21,8 @@ export const marketColors = {
 export const marketStyles = StyleSheet.create({
   section: { gap: 9 },
   searchRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  search: {
-    ...inputStyles.frame,
-    flex: 1,
-    minWidth: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    paddingLeft: 10,
-    backgroundColor: c.white,
-    borderColor: c.line,
-  },
-  searchInput: {
-    ...inputStyles.text,
-    flex: 1,
-    minWidth: 0,
-    color: c.ink,
-  },
+  search: { flex: 1, minWidth: 0 },
+  searchFrame: { paddingLeft: 10 },
   clearSearch: {
     minHeight: inputStyles.text.minHeight,
     minWidth: 44,

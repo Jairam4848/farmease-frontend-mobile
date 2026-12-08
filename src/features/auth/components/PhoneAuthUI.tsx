@@ -11,7 +11,6 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { inputStyles } from "@/components/ui/input-styles";
 import { FarmIcon } from "@/features/dashboard/components/FarmIcon";
 import {
   FarmPressable,
@@ -156,24 +155,6 @@ export const phoneAuthStyles = StyleSheet.create({
     backgroundColor: c.white,
     borderRadius: 12,
     padding: 14,
-  },
-  field: inputStyles.field,
-  label: { ...inputStyles.label, color: c.ink },
-  inputFrame: {
-    ...inputStyles.frame,
-    flexDirection: "row",
-    alignItems: "center",
-    borderColor: "#CBD3BC",
-    backgroundColor: c.white,
-  },
-  inputFocused: { borderColor: c.forest },
-  inputInvalid: { borderColor: c.error },
-  input: {
-    ...inputStyles.text,
-    flex: 1,
-    minWidth: 0,
-    color: c.ink,
-    outlineWidth: 0,
   },
   note: { color: c.muted, fontSize: 14, lineHeight: 21 },
 });

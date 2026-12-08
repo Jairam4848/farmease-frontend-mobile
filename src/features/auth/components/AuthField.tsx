@@ -1,24 +1,9 @@
-import {
-  type ComponentProps,
-  type ReactNode,
-  type Ref,
-  useId,
-  useState,
-} from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 
-import { inputStyles } from "@/components/ui/input-styles";
+import { AppInput, type AppInputProps } from "@/components/ui/AppInput";
 
-import { authColors as c } from "./auth-theme";
-
-type AuthFieldProps = ComponentProps<typeof TextInput> & {
-  label: string;
-  error?: string;
-  hint?: string;
-  password?: boolean;
-  inputRef?: Ref<TextInput>;
-  leading?: ReactNode;
-};
+type AuthFieldProps = AppInputProps & { label: string; password?: boolean };
 
 function FieldIcon({ kind }: { kind: "email" | "password" | "name" }) {
   return (
@@ -68,42 +53,20 @@ function VisibilityIcon({ visible }: { visible: boolean }) {
 }
 
 export function AuthField({
-  label,
-  error,
-  hint,
   password = false,
-  inputRef,
   leading,
-  style,
   ...props
 }: AuthFieldProps) {
-  const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
-  const fieldId = useId();
+  const [toggleFocused, setToggleFocused] = useState(false);
+
   return (
-    <View style={inputStyles.field}>
-      <Text
-        style={[
-          inputStyles.label,
-          styles.label,
-          focused && styles.labelFocused,
-          !!error && styles.errorLabel,
-        ]}
-      >
-        {label}
-      </Text>
-      <View
-        nativeID={`farmease-auth-field-${fieldId}`}
-        style={[
-          inputStyles.frame,
-          styles.inputRow,
-          focused && styles.focused,
-          !!error && styles.invalid,
-          focused && !!error && styles.invalidFocused,
-          props.editable === false && styles.disabled,
-        ]}
-      >
-        {leading ?? (
+    <AppInput
+      {...props}
+      secureTextEntry={password ? !visible : props.secureTextEntry}
+      adornmentFocused={toggleFocused}
+      leading={
+        leading ?? (
           <FieldIcon
             kind={
               password
@@ -113,41 +76,18 @@ export function AuthField({
                   : "name"
             }
           />
-        )}
-        <TextInput
-          {...props}
-          ref={inputRef}
-          nativeID={`farmease-auth-input-${fieldId}`}
-          accessibilityLabel={label}
-          accessibilityHint={error ?? props.accessibilityHint ?? hint}
-          placeholderTextColor="#86917F"
-          selectionColor={c.ink}
-          underlineColorAndroid="transparent"
-          secureTextEntry={password ? !visible : props.secureTextEntry}
-          onFocus={(event) => {
-            setFocused(true);
-            props.onFocus?.(event);
-          }}
-          onBlur={(event) => {
-            setFocused(false);
-            props.onBlur?.(event);
-          }}
-          style={[
-            inputStyles.text,
-            styles.input,
-            props.multiline && inputStyles.multiline,
-            style,
-          ]}
-        />
-        {password && (
+        )
+      }
+      trailing={
+        password ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={visible ? "Hide password" : "Show password"}
             aria-pressed={visible}
             disabled={props.editable === false}
             onPress={() => setVisible((current) => !current)}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
+            onFocus={() => setToggleFocused(true)}
+            onBlur={() => setToggleFocused(false)}
             style={({ pressed }) => [
               styles.toggle,
               pressed && styles.togglePressed,
@@ -155,48 +95,13 @@ export function AuthField({
           >
             <VisibilityIcon visible={visible} />
           </Pressable>
-        )}
-      </View>
-      {error ? (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {error}
-        </Text>
-      ) : hint ? (
-        <Text style={styles.hint}>{hint}</Text>
-      ) : null}
-    </View>
+        ) : undefined
+      }
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  label: {
-    color: c.ink,
-  },
-  labelFocused: { color: c.ink },
-  errorLabel: { color: c.error },
-  inputRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderColor: "#B7C4AB",
-    backgroundColor: c.white,
-  },
-  focused: {
-    borderColor: "#64834B",
-    backgroundColor: c.white,
-    boxShadow: "0 0 0 3px rgba(100, 131, 75, 0.16)",
-  },
-  invalid: { borderColor: c.error, backgroundColor: "#FFF8F4" },
-  invalidFocused: { boxShadow: "0 0 0 3px rgba(162, 50, 48, 0.12)" },
-  disabled: { opacity: 0.6 },
-  input: {
-    flex: 1,
-    minWidth: 0,
-    color: c.ink,
-    borderWidth: 0,
-    backgroundColor: "transparent",
-    borderRadius: 0,
-    outlineWidth: 0,
-  },
   toggle: {
     minHeight: 44,
     minWidth: 44,
@@ -311,6 +216,4 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 2,
     borderBottomRightRadius: 2,
   },
-  error: { color: c.error, fontSize: 12, lineHeight: 17 },
-  hint: { color: c.muted, fontSize: 11, lineHeight: 16 },
 });

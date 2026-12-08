@@ -1,7 +1,8 @@
 import { Redirect, router } from "expo-router";
-import { useEffect, useId, useState } from "react";
-import { Keyboard, StyleSheet, Text, TextInput, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Keyboard, StyleSheet, Text, View } from "react-native";
 
+import { AppInput } from "@/components/ui/AppInput";
 import { FarmIcon } from "@/features/dashboard/components/FarmIcon";
 import { FarmReveal } from "@/features/dashboard/components/FarmMotion";
 import { farmColors as c } from "@/features/dashboard/theme";
@@ -10,7 +11,6 @@ import { DEMO_OTP, MAX_OTP_ATTEMPTS } from "@/features/onboarding/flow-model";
 
 import {
   PhoneAuthAction,
-  PhoneAuthError,
   PhoneAuthFrame,
   PhoneAuthHeading,
   PhoneAuthLink,
@@ -18,12 +18,10 @@ import {
 } from "../components/PhoneAuthUI";
 
 export function OtpScreen() {
-  const fieldId = useId();
   const { account, busy, challenge, verifyCode, resendCode, cancelCode } =
     useOnboardingFlow();
   const [code, setCode] = useState("");
   const [now, setNow] = useState(Date.now);
-  const [focused, setFocused] = useState(false);
   const [error, setError] = useState<string>();
   const [notice, setNotice] = useState("");
   const hasChallenge = challenge !== null;
@@ -109,40 +107,24 @@ export function OtpScreen() {
         </View>
       </FarmReveal>
       <FarmReveal delay={95} style={ui.form} animateLayout>
-        <View style={ui.field}>
-          <Text style={ui.label}>Six-digit code</Text>
-          <View
-            style={[
-              ui.inputFrame,
-              focused && ui.inputFocused,
-              !!error && ui.inputInvalid,
-            ]}
-          >
-            <TextInput
-              nativeID={`farmease-auth-input-${fieldId}`}
-              accessibilityLabel="Six-digit code"
-              keyboardType="number-pad"
-              inputMode="numeric"
-              underlineColorAndroid="transparent"
-              returnKeyType="go"
-              autoComplete="off"
-              autoCorrect={false}
-              style={[ui.input, s.input]}
-              placeholder="000000"
-              placeholderTextColor={c.muted}
-              value={code}
-              editable={canVerify}
-              onChangeText={(value) => {
-                setCode(value.replace(/\D/g, "").slice(0, DEMO_OTP.length));
-                setError(undefined);
-              }}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              onSubmitEditing={() => void verify()}
-            />
-          </View>
-          <PhoneAuthError message={locked ? undefined : error} />
-        </View>
+        <AppInput
+          label="Six-digit code"
+          keyboardType="number-pad"
+          inputMode="numeric"
+          returnKeyType="go"
+          autoComplete="off"
+          autoCorrect={false}
+          style={s.input}
+          placeholder="000000"
+          value={code}
+          editable={canVerify}
+          error={locked ? undefined : error}
+          onChangeText={(value) => {
+            setCode(value.replace(/\D/g, "").slice(0, DEMO_OTP.length));
+            setError(undefined);
+          }}
+          onSubmitEditing={() => void verify()}
+        />
         <Text style={ui.note}>
           {locked
             ? "Too many incorrect attempts. Request a new demo code."

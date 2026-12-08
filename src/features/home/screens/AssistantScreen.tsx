@@ -3,12 +3,11 @@ import {
   type ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from "react-native";
 
+import { AppInput } from "@/components/ui/AppInput";
 import { FarmIcon } from "@/features/dashboard/components/FarmIcon";
-import { inputStyles } from "@/components/ui/input-styles";
 import {
   FarmPressable,
   FarmReveal,
@@ -53,30 +52,30 @@ export default function AssistantScreen() {
         scrollRef.current?.scrollToEnd({ animated: !reduced });
       }}
       footer={
-        <View style={s.composer}>
-          <TextInput
-            accessibilityLabel="Ask the farming assistant"
-            placeholder="Ask about your farm"
-            placeholderTextColor={c.muted}
-            value={draft}
-            onChangeText={setDraft}
-            maxLength={350}
-            multiline
-            returnKeyType="send"
-            submitBehavior="submit"
-            onSubmitEditing={() => submit(draft)}
-            style={s.input}
-          />
-          <FarmPressable
-            accessibilityRole="button"
-            accessibilityLabel="Send question"
-            onPress={() => submit(draft)}
-            disabled={!draft.trim()}
-            style={[s.send, !draft.trim() && s.sendDisabled]}
-          >
-            <FarmIcon name="forward" size={21} color={c.white} />
-          </FarmPressable>
-        </View>
+        <AppInput
+          accessibilityLabel="Ask the farming assistant"
+          placeholder="Ask about your farm"
+          value={draft}
+          onChangeText={setDraft}
+          maxLength={350}
+          multiline
+          returnKeyType="send"
+          submitBehavior="submit"
+          onSubmitEditing={() => submit(draft)}
+          frameStyle={s.composer}
+          style={s.input}
+          trailing={
+            <FarmPressable
+              accessibilityRole="button"
+              accessibilityLabel="Send question"
+              onPress={() => submit(draft)}
+              disabled={!draft.trim()}
+              style={[s.send, !draft.trim() && s.sendDisabled]}
+            >
+              <FarmIcon name="forward" size={21} color={c.white} />
+            </FarmPressable>
+          }
+        />
       }
     >
       <View style={s.intro}>
@@ -199,26 +198,8 @@ const s = StyleSheet.create({
     gap: 7,
   },
   replyLabel: { color: c.forest, fontSize: 13, fontWeight: "700" },
-  composer: {
-    ...inputStyles.frame,
-    flexDirection: "row",
-    gap: 7,
-    alignItems: "flex-end",
-    borderColor: c.line,
-    backgroundColor: c.white,
-    padding: 5,
-  },
-  input: {
-    flex: 1,
-    minWidth: 0,
-    minHeight: 44,
-    maxHeight: 110,
-    paddingHorizontal: 8,
-    paddingVertical: 8,
-    fontSize: 15,
-    lineHeight: 21,
-    color: c.ink,
-  },
+  composer: { alignItems: "flex-end", paddingRight: 5, paddingBottom: 5 },
+  input: { minHeight: 44, maxHeight: 110, lineHeight: 21 },
   send: {
     width: 44,
     height: 44,

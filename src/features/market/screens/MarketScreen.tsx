@@ -3,12 +3,12 @@ import { useState } from "react";
 import {
   Keyboard,
   Text,
-  TextInput,
   useWindowDimensions,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { AppInput } from "@/components/ui/AppInput";
 import {
   DashboardModal,
   DashboardPage,
@@ -203,21 +203,19 @@ export function MarketScreen() {
       </FarmReveal>
 
       <View style={s.searchRow}>
-        <View style={s.search}>
-          <FarmIcon name="search" size={19} color={c.forest} />
-          <TextInput
-            accessibilityLabel="Search listings"
-            placeholder="Search produce"
-            placeholderTextColor={c.muted}
-            value={query}
-            onChangeText={setQuery}
-            autoCapitalize="none"
-            autoCorrect={false}
-            returnKeyType="search"
-            onSubmitEditing={Keyboard.dismiss}
-            style={s.searchInput}
-          />
-          {query.length > 0 && (
+        <AppInput
+          accessibilityLabel="Search listings"
+          placeholder="Search produce"
+          value={query}
+          onChangeText={setQuery}
+          autoCapitalize="none"
+          autoCorrect={false}
+          returnKeyType="search"
+          onSubmitEditing={Keyboard.dismiss}
+          containerStyle={s.search}
+          frameStyle={s.searchFrame}
+          leading={<FarmIcon name="search" size={19} color={c.forest} />}
+          trailing={query.length > 0 ? (
             <FarmPressable
               accessibilityRole="button"
               accessibilityLabel="Clear search"
@@ -226,8 +224,8 @@ export function MarketScreen() {
             >
               <FarmIcon name="close" size={17} color={c.forest} />
             </FarmPressable>
-          )}
-        </View>
+          ) : undefined}
+        />
         <FarmPressable
           accessibilityRole="button"
           accessibilityLabel="Filter listings"

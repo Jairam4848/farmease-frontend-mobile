@@ -1,8 +1,12 @@
-﻿import { Redirect, router, useLocalSearchParams } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Keyboard, View } from "react-native";
 
-import { FarmInput } from "@/features/dashboard/components/DashboardUI";
+import { AuthField } from "@/features/auth/components/AuthField";
+import {
+  FarmIcon,
+  type FarmIconName,
+} from "@/features/dashboard/components/FarmIcon";
 import { positiveNumber } from "@/features/dashboard/theme";
 
 import {
@@ -114,8 +118,9 @@ function LandForm({
       busy={busy}
     >
       <View style={setupStyles.surface}>
-        <FarmInput
+        <AuthField
           label="Farm or parcel name"
+          leading={<LandFieldIcon name="home" />}
           placeholder="e.g. North field"
           value={name}
           editable={!busy}
@@ -126,8 +131,9 @@ function LandForm({
             clearField("name");
           }}
         />
-        <FarmInput
+        <AuthField
           label="Crop"
+          leading={<LandFieldIcon name="sprout" />}
           placeholder="e.g. Maize"
           value={crop}
           editable={!busy}
@@ -138,8 +144,9 @@ function LandForm({
             clearField("crop");
           }}
         />
-        <FarmInput
+        <AuthField
           label="Area in acres"
+          leading={<LandFieldIcon name="services" />}
           placeholder="e.g. 2.5"
           value={acres}
           editable={!busy}
@@ -151,8 +158,9 @@ function LandForm({
             clearField("acres");
           }}
         />
-        <FarmInput
+        <AuthField
           label="Village, town or district"
+          leading={<LandFieldIcon name="pin" />}
           placeholder="e.g. Narsampet, Warangal"
           value={location}
           editable={!busy}
@@ -179,5 +187,17 @@ function LandForm({
         onPress={submit}
       />
     </SetupPage>
+  );
+}
+
+function LandFieldIcon({ name }: { name: FarmIconName }) {
+  return (
+    <View
+      className="w-[30px] items-end justify-center"
+      pointerEvents="none" accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <FarmIcon name={name} size={18} color="#718765" />
+    </View>
   );
 }
