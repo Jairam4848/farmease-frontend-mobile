@@ -1,3 +1,4 @@
+import { cssInterop } from "nativewind";
 import {
   createContext,
   type KeyboardEvent,
@@ -26,6 +27,8 @@ import Reanimated, {
 
 const MotionPreference = createContext(true);
 const AnimatedPressable = Reanimated.createAnimatedComponent(Pressable);
+cssInterop(AnimatedPressable, { className: "style" });
+cssInterop(Reanimated.View, { className: "style" });
 const easeOut = LayoutEasing.out(LayoutEasing.cubic);
 const enter = FadeInDown.duration(480).easing(easeOut);
 const exit = FadeOut.duration(240);
@@ -66,11 +69,13 @@ export function useFarmReducedMotion() {
 
 export function FarmReveal({
   children,
+  className,
   style,
   delay = 0,
   animateLayout = false,
 }: {
   children: ReactNode;
+  className?: string;
   style?: StyleProp<ViewStyle>;
   delay?: number;
   animateLayout?: boolean;
@@ -78,6 +83,7 @@ export function FarmReveal({
   const reduced = useFarmReducedMotion();
   return (
     <Reanimated.View
+      className={className}
       style={style}
       entering={reduced ? undefined : delay ? enter.delay(delay) : enter}
       exiting={reduced ? undefined : exit}
@@ -106,7 +112,8 @@ export function FarmPressable({
     Platform.OS === "web" && role && spaceActivates.has(role)
       ? {
           onKeyDown(event: KeyboardEvent<HTMLElement>) {
-            if (event.key !== " " || event.target !== event.currentTarget) return;
+            if (event.key !== " " || event.target !== event.currentTarget)
+              return;
             event.preventDefault();
             if (!disabled && !event.repeat) event.currentTarget.click();
           },

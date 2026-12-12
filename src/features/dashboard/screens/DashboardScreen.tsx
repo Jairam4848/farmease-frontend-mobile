@@ -1,6 +1,6 @@
 import { router, type Href } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Text, useWindowDimensions, View } from "react-native";
 
 import { FarmDetailsContent } from "@/features/home/components/FarmDetailsContent";
 import { weatherSample } from "@/features/home/weather-content";
@@ -13,12 +13,7 @@ import {
 } from "../components/DashboardUI";
 import { FarmIcon } from "../components/FarmIcon";
 import { FarmPressable, FarmReveal } from "../components/FarmMotion";
-import {
-  FarmToolbar,
-  WorkspaceAction,
-  WorkspaceHeading,
-  workspaceStyles,
-} from "../components/FarmWorkspaceUI";
+import { FarmToolbar, WorkspaceAction } from "../components/FarmWorkspaceUI";
 import { HomeFarmOverview } from "../components/HomeFarmOverview";
 import {
   HomeAlerts,
@@ -42,7 +37,7 @@ import {
 import { getLocalDateKey, isTaskOnDate } from "../task-schedule";
 import { farmColors as c } from "../theme";
 
-const pageSpacing = { horizontalPadding: 18, topPadding: 12, sectionGap: 21 };
+const pageSpacing = { horizontalPadding: 14, topPadding: 7, sectionGap: 12 };
 
 type Sheet = FeatureDetail | "features" | "guide" | "tasks" | "farm-details";
 
@@ -52,6 +47,7 @@ export function DashboardScreen() {
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [guide, setGuide] = useState<FieldGuide | null>(null);
   const { width, fontScale } = useWindowDimensions();
+  const stackedDay = width < 340 || fontScale > 1.3;
   const pending = tasks.filter((task) => !task.done);
   const today = getLocalDateKey();
   const nextTask = pending.find((task) => isTaskOnDate(task, today, today));
@@ -94,19 +90,48 @@ export function DashboardScreen() {
 
   return (
     <DashboardPage compact animateEntrance={false} contentSpacing={pageSpacing}>
-      <FarmToolbar title="FarmEase" pendingCount={pending.length} />
+      <FarmToolbar title="FarmEase" pendingCount={pending.length} dense />
       <HomeFarmOverview
         parcels={account?.parcels ?? []}
         onDetails={() => setSheet("farm-details")}
       />
-
-      <FarmReveal style={s.section} delay={65} animateLayout>
-        <WorkspaceHeading
-          title="Today’s activities"
-          action="Calendar"
-          onAction={() => router.navigate(farmActivitiesRoute)}
-        />
-        <View style={s.dayBoard}>
+      <FarmReveal delay={45} animateLayout>
+        <View className="mb-1 flex-row flex-wrap items-center justify-between gap-x-2">
+          <Text
+            accessibilityRole="header"
+            className="min-w-[100px] flex-1 text-[16px] font-semibold leading-5 text-farm-ink"
+          >
+            Today’s activities
+          </Text>
+          <View className="flex-row flex-wrap items-center gap-x-2">
+            <FarmPressable
+              accessibilityRole="button"
+              accessibilityLabel="Open activity calendar"
+              onPress={() => router.navigate(farmActivitiesRoute)}
+              className="min-h-[44px] min-w-[44px] items-center justify-center"
+            >
+              <Text className="text-[12px] font-semibold text-farm-forest">
+                Calendar
+              </Text>
+            </FarmPressable>
+            <FarmPressable
+              accessibilityRole="button"
+              onPress={() =>
+                router.navigate({
+                  pathname: farmActivitiesRoute,
+                  params: { add: "1" },
+                })
+              }
+              className="flex-row items-center justify-center gap-1 rounded-md bg-farm-lime px-3 py-2 active:opacity-75"
+            >
+              <FarmIcon name="plus" size={14} color={c.forest} />
+              <Text className="shrink text-[12px] font-semibold text-farm-forest">
+                Add activity
+              </Text>
+            </FarmPressable>
+          </View>
+        </View>
+        <View className={stackedDay ? "gap-2" : "flex-row items-stretch gap-2"}>
           <FarmPressable
             accessibilityRole="button"
             accessibilityHint="Opens the next task and activity calendar"
@@ -114,56 +139,70 @@ export function DashboardScreen() {
               if (nextTask) setSheet("tasks");
               else router.navigate(farmActivitiesRoute);
             }}
-            style={s.dayRow}
+            className={`min-w-0 justify-between gap-2 rounded-[18px] rounded-tr-[8px] border border-[#DFDFCD] bg-[#FFFBF0] px-3 ${stackedDay ? "min-h-[78px] py-2" : "min-h-[107px] flex-1 py-2.5"}`}
           >
-            <View style={s.dayIcon}>
-              <FarmIcon
-                name={nextTask ? "clipboard" : "check"}
-                size={21}
-                color={c.forest}
-              />
+            <View className="flex-row items-center justify-between gap-2">
+              <View className="h-[28px] w-[28px] items-center justify-center rounded-full bg-[#E7EFBF]">
+                <FarmIcon
+                  name={nextTask ? "clipboard" : "check"}
+                  size={15}
+                  color={c.forest}
+                />
+              </View>
+              <FarmIcon name="forward" size={15} color={c.forest} />
             </View>
-            <FarmReveal key={nextTask?.id ?? "complete"} style={s.copy}>
-              <Text style={s.title}>
+            <FarmReveal
+              key={nextTask?.id ?? "complete"}
+              className="min-w-0 gap-0.5"
+            >
+              <Text className="text-[14px] font-semibold leading-[18px] tracking-[-0.2px] text-[#1F3529]">
                 {nextTask?.title ?? "No pending tasks today"}
               </Text>
-              <Text style={s.meta}>
+              <Text className="text-[11px] leading-[15px] text-[#4E6356]">
                 {nextTask
                   ? `${nextTask.crop} · ${nextTask.time}`
                   : "Open the calendar for upcoming work"}
               </Text>
             </FarmReveal>
-            <FarmIcon name="chevron" size={17} color={c.forest} />
           </FarmPressable>
+
           <FarmPressable
             accessibilityRole="button"
             onPress={() => router.navigate(weatherRoute)}
-            style={[s.dayRow, s.divider]}
+            className={`min-w-0 justify-between gap-0.5 rounded-[18px] rounded-bl-[8px] bg-[#DCEBEF] px-2.5 ${stackedDay ? "min-h-[78px] py-2" : "min-h-[107px] w-[38%] py-2.5"}`}
           >
-            <View style={[s.dayIcon, s.weatherIcon]}>
-              <FarmIcon name="forecast" size={21} color={c.forest} />
+            <Text className="text-[11px] font-semibold leading-[15px] text-[#254F5A]">
+              Weather report
+            </Text>
+            <View className="flex-row flex-wrap items-center gap-x-1.5">
+              <Text className="shrink text-[30px] leading-[33px] tracking-[-1.2px] tabular-nums text-[#173D47]">
+                {weatherSample.temperature}°
+              </Text>
+              <FarmIcon name="forecast" size={20} color="#325F6B" />
             </View>
-            <View style={s.copy}>
-              <Text style={s.title}>Weather report</Text>
-              <Text style={s.meta}>
-                {weatherSample.conditions} · Sample for{" "}
-                {weatherSample.location.split(",")[0]}
+            <View>
+              <Text className="text-[11px] font-semibold leading-[15px] text-[#214652]">
+                {weatherSample.conditions}
+              </Text>
+              <Text className="text-[11px] leading-[15px] text-[#3B5962]">
+                Sample · {weatherSample.location.split(",")[0]}
               </Text>
             </View>
-            <Text style={s.weatherValue}>{weatherSample.temperature}°</Text>
-            <FarmIcon name="chevron" size={17} color={c.forest} />
           </FarmPressable>
         </View>
       </FarmReveal>
 
-      <HomeAlerts />
       <HomeQuickServices
-        singleColumn={width < 335 || fontScale > 1.3}
+        singleColumn={width < 320 || fontScale > 1.25}
         onShortcuts={() => setSheet("features")}
       />
+
+      <HomeAlerts />
       <HomeMarketOpportunities />
-      <HomeFarmingAssistant />
-      <HomeGuideCard onOpen={() => setSheet("guide")} />
+      <View className="gap-2">
+        <HomeFarmingAssistant />
+        <HomeGuideCard onOpen={() => setSheet("guide")} />
+      </View>
 
       <DashboardModal
         title={sheetTitle ?? ""}
@@ -178,7 +217,7 @@ export function DashboardScreen() {
           <>
             {nextTask ? (
               <>
-                <Text style={s.sheetCopy}>
+                <Text className="text-[14px] leading-5 text-farm-ink">
                   Mark this task when you’ve finished it.
                 </Text>
                 <TaskList taskId={nextTask.id} />
@@ -193,7 +232,9 @@ export function DashboardScreen() {
                 />
               </>
             ) : (
-              <Text style={s.sheetCopy}>No pending tasks today.</Text>
+              <Text className="text-[14px] leading-5 text-farm-ink">
+                No pending tasks today.
+              </Text>
             )}
             <FarmButton
               title="Open activity calendar"
@@ -203,7 +244,7 @@ export function DashboardScreen() {
         )}
         {sheet === "features" && (
           <>
-            <View style={workspaceStyles.list}>
+            <View className="rounded-xl border border-farm-line bg-farm-surface px-3">
               {quickAccess.map((item, index) => (
                 <WorkspaceAction
                   key={item.label}
@@ -230,7 +271,9 @@ export function DashboardScreen() {
         )}
         {detail && (
           <>
-            <Text style={s.sheetCopy}>{detail.message}</Text>
+            <Text className="text-[14px] leading-5 text-farm-ink">
+              {detail.message}
+            </Text>
             <FarmButton
               title={detail.action}
               onPress={() => navigate(detail.href)}
@@ -241,36 +284,3 @@ export function DashboardScreen() {
     </DashboardPage>
   );
 }
-
-const s = StyleSheet.create({
-  section: { gap: 8 },
-  dayBoard: {
-    backgroundColor: c.white,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: c.line,
-    paddingHorizontal: 11,
-  },
-  dayRow: {
-    minHeight: 63,
-    paddingVertical: 8,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  dayIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: c.sage,
-  },
-  weatherIcon: { backgroundColor: c.peach },
-  weatherValue: { color: c.forest, fontSize: 21, fontWeight: "700" },
-  copy: { flex: 1, gap: 2 },
-  title: { color: c.ink, fontSize: 15, fontWeight: "700" },
-  meta: { color: c.muted, fontSize: 13, lineHeight: 18 },
-  divider: { borderTopWidth: 1, borderColor: c.line },
-  sheetCopy: { color: c.ink, fontSize: 15, lineHeight: 22 },
-});

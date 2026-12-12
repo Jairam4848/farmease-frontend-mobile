@@ -20,25 +20,52 @@ export function FarmToolbar({
   title,
   pendingCount,
   subtitle,
+  dense = false,
 }: {
   title: string;
   pendingCount: number;
   subtitle?: string;
+  dense?: boolean;
 }) {
+  const titleClass = dense
+    ? "min-w-0 flex-1 text-[20px] font-bold leading-6 tracking-[-0.4px] text-farm-forest"
+    : undefined;
+  const controlClass = dense
+    ? "min-h-[44px] w-[44px] items-center justify-center rounded-xl active:opacity-75"
+    : undefined;
+
   return (
-    <View style={s.toolbar}>
-      <View style={s.brand}>
-        <FarmIcon name="sprout" size={23} color={c.forest} />
+    <View
+      className={dense ? "min-h-[44px] flex-row items-center gap-1.5" : undefined}
+      style={dense ? undefined : s.toolbar}
+    >
+      <View
+        className={
+          dense
+            ? "mr-0.5 h-8 w-8 items-center justify-center rounded-[10px] bg-farm-lime"
+            : undefined
+        }
+        style={dense ? undefined : s.brand}
+      >
+        <FarmIcon name="sprout" size={dense ? 19 : 23} color={c.forest} />
       </View>
       {subtitle ? (
         <View style={s.toolbarCopy}>
-          <Text accessibilityRole="header" style={s.title}>
+          <Text
+            accessibilityRole="header"
+            className={titleClass}
+            style={dense ? undefined : s.title}
+          >
             {title}
           </Text>
           <Text style={s.subtitle}>{subtitle}</Text>
         </View>
       ) : (
-        <Text accessibilityRole="header" style={s.title}>
+        <Text
+          accessibilityRole="header"
+          className={titleClass}
+          style={dense ? undefined : s.title}
+        >
           {title}
         </Text>
       )}
@@ -46,24 +73,40 @@ export function FarmToolbar({
         accessibilityRole="button"
         accessibilityLabel={`Farm reminders, ${pendingCount} pending`}
         onPress={() => router.navigate("/(tabs)/notifications")}
-        style={({ pressed }) => [s.toolbarButton, pressed && s.pressed]}
+        className={controlClass}
+        style={
+          dense
+            ? undefined
+            : ({ pressed }) => [s.toolbarButton, pressed && s.pressed]
+        }
       >
-        <FarmIcon name="bell" size={22} />
-        {pendingCount > 0 && (
-          <View accessible={false} style={s.notificationDot} />
-        )}
+        <FarmIcon name="bell" size={dense ? 19 : 22} />
+        {pendingCount > 0 &&
+          (dense ? (
+            <View
+              accessible={false}
+              className="absolute right-2.5 top-2 h-2 w-2 rounded-full border border-farm-paper bg-farm-clay"
+            />
+          ) : (
+            <View accessible={false} style={s.notificationDot} />
+          ))}
       </FarmPressable>
       <FarmPressable
         accessibilityRole="button"
         accessibilityLabel="Open profile"
         onPress={() => router.navigate("/(tabs)/profile")}
-        style={({ pressed }) => [s.toolbarButton, pressed && s.pressed]}
+        className={controlClass}
+        style={
+          dense
+            ? undefined
+            : ({ pressed }) => [s.toolbarButton, pressed && s.pressed]
+        }
       >
         <Image
           source={avatar}
           contentFit="cover"
           accessible={false}
-          style={s.avatar}
+          style={dense ? s.denseAvatar : s.avatar}
         />
       </FarmPressable>
     </View>
@@ -193,6 +236,12 @@ const s = StyleSheet.create({
     height: 9,
   },
   avatar: { width: 30, height: 30, borderRadius: 10, backgroundColor: c.sage },
+  denseAvatar: {
+    width: 28,
+    height: 28,
+    borderRadius: 9,
+    backgroundColor: c.sage,
+  },
   pressed: workspaceStyles.pressed,
   headingRow: {
     flexDirection: "row",
