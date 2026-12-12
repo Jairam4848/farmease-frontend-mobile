@@ -26,13 +26,12 @@ const rays = Array.from({ length: 8 }, (_, index) => {
   return { x: Math.cos(angle) * 112, y: Math.sin(angle) * 112 };
 });
 
-/** One native-driven clock keeps the seed, leaves, lettering and exit in sync. */
 export function SplashScreen({ onContinue }: { onContinue: () => void }) {
   const { width, height } = useWindowDimensions();
   const heroSize = Math.min(width - 40, height * 0.43, 360);
   const [reduceMotion, setReduceMotion] = useState<boolean | null>(null);
   const startedAt = useRef(0);
-  // Lazy state supports native and web without the native-only useAnimatedValue.
+  
   const [timeline] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
