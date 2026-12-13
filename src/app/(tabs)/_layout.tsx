@@ -35,6 +35,10 @@ export default function TabsLayout() {
         options={{ href: null, title: "Market tools" }}
       />
       <Tabs.Screen name="services" options={{ title: "Services" }} />
+      <Tabs.Screen
+        name="booking"
+        options={{ href: null, title: "Service bookings" }}
+      />
       <Tabs.Screen name="profile" options={{ title: "Profile" }} />
       <Tabs.Screen
         name="notifications"

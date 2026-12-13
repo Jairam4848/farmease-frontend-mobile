@@ -42,7 +42,9 @@ export function FarmTabBar({ state, navigation, descriptors }: TabBarProps) {
       ? "index"
       : activeRoute === "trade"
         ? "market"
-        : activeRoute;
+        : activeRoute === "booking"
+          ? "services"
+          : activeRoute;
   const activeIndex = tabs.findIndex((tab) => tab.route === selectedRoute);
   const slotWidth =
     Math.max(0, width - (DOCK_PADDING + DOCK_BORDER) * 2) / tabs.length;
