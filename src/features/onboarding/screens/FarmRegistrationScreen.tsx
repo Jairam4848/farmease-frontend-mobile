@@ -1,6 +1,6 @@
-﻿import { Redirect, router } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { DashboardModal } from "@/features/dashboard/components/DashboardUI";
 import { FarmIcon } from "@/features/dashboard/components/FarmIcon";
@@ -8,13 +8,13 @@ import {
   FarmPressable,
   FarmReveal,
 } from "@/features/dashboard/components/FarmMotion";
-import { farmColors as c, farmSerif } from "@/features/dashboard/theme";
+import { farmSerif } from "@/features/dashboard/theme";
 
 import {
   SetupAction,
   SetupError,
   SetupPage,
-  setupStyles,
+  setupClasses,
 } from "../components/SetupUI";
 import { useOnboardingFlow } from "../flow-context";
 import { type LandParcel } from "../flow-model";
@@ -64,55 +64,72 @@ export default function FarmRegistrationScreen() {
       onBack={() => router.dismissTo("/(setup)/personal")}
       busy={busy}
     >
-      <View style={s.ledger}>
-        <View style={s.ledgerCopy}>
-          <Text style={s.ledgerNumber}>{parcels.length}</Text>
-          <Text style={s.ledgerLabel}>
+      <View className="flex-row flex-wrap overflow-hidden rounded-[15px] rounded-br-[5px] bg-[#193F32]">
+        <View className="min-w-[108px] flex-1 gap-0.5 border-l border-[#456353] px-3 py-2">
+          <Text
+            className="text-[23px] leading-[26px] tabular-nums text-[#E7F2A7]"
+            style={{ fontFamily: farmSerif }}
+          >
+            {parcels.length}
+          </Text>
+          <Text className="text-[12px] font-semibold leading-[17px] text-[#FFF8E9]">
             {parcels.length === 1 ? "Parcel added" : "Parcels added"}
           </Text>
         </View>
-        <View style={s.ledgerCopy}>
-          <Text style={s.ledgerNumber}>{acresFormat.format(totalAcres)}</Text>
-          <Text style={s.ledgerLabel}>Total acres</Text>
+        <View className="min-w-[108px] flex-1 gap-0.5 border-l border-[#456353] px-3 py-2">
+          <Text
+            className="text-[23px] leading-[26px] tabular-nums text-[#E7F2A7]"
+            style={{ fontFamily: farmSerif }}
+          >
+            {acresFormat.format(totalAcres)}
+          </Text>
+          <Text className="text-[12px] font-semibold leading-[17px] text-[#FFF8E9]">
+            Total acres
+          </Text>
         </View>
       </View>
 
       {parcels.length === 0 ? (
-        <View style={[setupStyles.surface, s.empty]}>
-          <View style={s.parcelIcon}>
-            <FarmIcon name="leaf" size={21} color={c.forest} />
+        <View className="flex-row items-center gap-2.5 rounded-[14px] rounded-tl-[5px] bg-[#F3E6D7] p-2.5">
+          <View className="h-[32px] w-[32px] shrink-0 items-center justify-center rounded-[9px] bg-[#E5EDD4]">
+            <FarmIcon name="leaf" size={16} color="#315B47" />
           </View>
-          <View style={s.parcelCopy}>
-            <Text style={s.parcelName}>Add your first parcel</Text>
-            <Text style={setupStyles.small}>
+          <View className="min-w-0 flex-1 gap-0.5">
+            <Text className="text-[14px] font-semibold leading-[18px] text-[#203B30]">
+              Add your first parcel
+            </Text>
+            <Text className={setupClasses.small}>
               Enter its crop, acreage, location and land tenure.
             </Text>
           </View>
         </View>
       ) : (
-        <View style={s.parcels}>
+        <View className="gap-2">
           {parcels.map((parcel) => (
             <FarmReveal
               animateLayout
               key={parcel.id}
-              style={setupStyles.surface}
+              className="overflow-hidden rounded-[14px] rounded-tl-[5px] border border-[#DDE2D3] bg-[#FFFCF2]"
             >
-              <View style={s.parcelTop}>
-                <View style={s.parcelIcon}>
-                  <FarmIcon name="leaf" size={20} color={c.forest} />
+              <View className="flex-row items-start gap-2.5 px-2.5 py-2">
+                <View className="h-[32px] w-[32px] shrink-0 items-center justify-center rounded-[9px] bg-[#E5EDD4]">
+                  <FarmIcon name="leaf" size={16} color="#315B47" />
                 </View>
-                <View style={s.parcelCopy}>
-                  <Text accessibilityRole="header" style={s.parcelName}>
+                <View className="min-w-0 flex-1 gap-0.5">
+                  <Text
+                    accessibilityRole="header"
+                    className="text-[14px] font-semibold leading-[18px] text-[#203B30]"
+                  >
                     {parcel.name}
                   </Text>
-                  <Text style={setupStyles.small}>
+                  <Text className={setupClasses.small}>
                     {parcel.crop} · {acresFormat.format(parcel.acres)}{" "}
                     {parcel.acres === 1 ? "acre" : "acres"} · {parcel.tenure}
                   </Text>
-                  <Text style={setupStyles.small}>{parcel.location}</Text>
+                  <Text className={setupClasses.small}>{parcel.location}</Text>
                 </View>
               </View>
-              <View style={s.parcelActions}>
+              <View className="flex-row flex-wrap items-center justify-end gap-x-2 border-t border-[#E4E6D7] bg-[#EEF0E3] px-2">
                 <FarmPressable
                   accessibilityRole="button"
                   accessibilityLabel={`Edit ${parcel.name}`}
@@ -123,18 +140,22 @@ export default function FarmRegistrationScreen() {
                       params: { parcel: parcel.id },
                     })
                   }
-                  style={s.smallAction}
+                  className="min-h-[44px] min-w-[44px] items-center justify-center px-2 active:opacity-70 disabled:opacity-50"
                 >
-                  <Text style={s.actionLabel}>Edit</Text>
+                  <Text className="text-[12px] font-semibold text-[#244637]">
+                    Edit
+                  </Text>
                 </FarmPressable>
                 <FarmPressable
                   accessibilityRole="button"
                   accessibilityLabel={`Remove ${parcel.name}`}
                   disabled={busy}
                   onPress={() => setPendingRemoval(parcel)}
-                  style={s.smallAction}
+                  className="min-h-[44px] min-w-[44px] items-center justify-center px-2 active:opacity-70 disabled:opacity-50"
                 >
-                  <Text style={[s.actionLabel, s.removeLabel]}>Remove</Text>
+                  <Text className="text-[12px] font-semibold text-[#85332D]">
+                    Remove
+                  </Text>
                 </FarmPressable>
               </View>
             </FarmReveal>
@@ -142,7 +163,7 @@ export default function FarmRegistrationScreen() {
         </View>
       )}
 
-      <View style={setupStyles.actions}>
+      <View className={setupClasses.actions}>
         <SetupAction
           label="Add a land parcel"
           icon="plus"
@@ -165,7 +186,7 @@ export default function FarmRegistrationScreen() {
         onClose={closeRemoval}
       >
         {pendingRemoval && (
-          <Text style={setupStyles.body}>
+          <Text className={setupClasses.body}>
             Remove {pendingRemoval.name} from your farm registration?
           </Text>
         )}
@@ -187,53 +208,3 @@ export default function FarmRegistrationScreen() {
     </SetupPage>
   );
 }
-
-const s = StyleSheet.create({
-  ledger: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 14,
-    padding: 15,
-    borderRadius: 15,
-    borderTopRightRadius: 31,
-    backgroundColor: c.forest,
-  },
-  ledgerCopy: { flexGrow: 1, flexBasis: 106, gap: 2 },
-  ledgerNumber: {
-    color: c.lime,
-    fontFamily: farmSerif,
-    fontSize: 29,
-    fontVariant: ["tabular-nums"],
-  },
-  ledgerLabel: { color: c.white, fontSize: 13, fontWeight: "600" },
-  empty: { flexDirection: "row", alignItems: "center", gap: 11 },
-  parcels: { gap: 10 },
-  parcelTop: { flexDirection: "row", alignItems: "flex-start", gap: 11 },
-  parcelIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 11,
-    backgroundColor: c.sage,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  parcelCopy: { flex: 1, gap: 3 },
-  parcelName: { color: c.ink, fontSize: 16, fontWeight: "700" },
-  parcelActions: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    columnGap: 10,
-    borderTopWidth: 1,
-    borderColor: c.line,
-    alignItems: "center",
-  },
-  smallAction: {
-    minHeight: 44,
-    minWidth: 44,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: 8,
-  },
-  actionLabel: { color: c.forest, fontSize: 14, fontWeight: "700" },
-  removeLabel: { color: c.error },
-});

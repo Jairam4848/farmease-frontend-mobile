@@ -1,4 +1,4 @@
-﻿import { StatusBar } from "expo-status-bar";
+import { StatusBar } from "expo-status-bar";
 import { type ReactNode } from "react";
 import {
   KeyboardAvoidingView,
@@ -6,6 +6,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -22,6 +23,65 @@ import { farmColors as c, farmSerif } from "@/features/dashboard/theme";
 
 const stages = ["Welcome", "Profile", "Parcels", "Location"] as const;
 type SetupStep = 1 | 2 | 3 | 4;
+
+export const setupClasses = {
+  body: "text-[13px] leading-[19px] text-[#475C51]",
+  small: "text-[12px] leading-[17px] text-[#475C51]",
+  surface: "gap-3 rounded-[16px] border border-[#DDE2D3] bg-[#FFFCF2] p-3",
+  actions: "gap-2",
+};
+
+export function SetupFrame({
+  onBack,
+  busy,
+  headerAction,
+  children,
+}: {
+  onBack?: () => void;
+  busy?: boolean;
+  headerAction?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <SafeAreaView style={s.safe}>
+      <StatusBar style="dark" />
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <ScrollView
+          contentContainerStyle={s.page}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+        >
+          <View className="min-h-[44px] flex-row items-center gap-2">
+            {onBack ? (
+              <FarmPressable
+                accessibilityRole="button"
+                accessibilityLabel="Go back"
+                accessibilityState={{ disabled: busy }}
+                disabled={busy}
+                onPress={onBack}
+                className="h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[13px] bg-[#E8EEDC] active:opacity-70 disabled:opacity-50"
+              >
+                <FarmIcon name="back" size={18} color="#183D31" />
+              </FarmPressable>
+            ) : (
+              <View className="h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] rounded-tr-[4px] bg-[#DDEAA9]">
+                <FarmIcon name="sprout" size={18} color="#183D31" />
+              </View>
+            )}
+            <Text className="min-w-0 flex-1 text-[17px] font-bold tracking-[-0.4px] text-[#183D31]">
+              FarmEase
+            </Text>
+            {headerAction}
+          </View>
+          {children}
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
 
 export function SetupPage({
   step,
@@ -40,72 +100,77 @@ export function SetupPage({
   beforeTitle?: ReactNode;
   children: ReactNode;
 }) {
+  const { fontScale, width } = useWindowDimensions();
+  const compactProgress = fontScale > 1.3 || width < 320;
+  const currentStage = stages[step - 1];
+
   return (
-    <SafeAreaView style={s.safe}>
-      <StatusBar style="dark" />
-      <KeyboardAvoidingView
-        style={s.flex}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <ScrollView
-          contentContainerStyle={s.page}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
+    <SetupFrame
+      onBack={onBack}
+      busy={busy}
+      headerAction={
+        <Text
+          accessible={false}
+          className="max-w-[44%] shrink rounded-lg bg-[#E8EEDC] px-2 py-1 text-right text-[11px] font-semibold leading-[16px] text-[#244637]"
         >
-          <View style={s.toolbar}>
-            {onBack ? (
-              <FarmPressable
-                accessibilityRole="button"
-                accessibilityLabel="Go back"
-                disabled={busy}
-                onPress={onBack}
-                style={[s.back, busy && s.disabled]}
+          {compactProgress
+            ? `${currentStage} · ${step}/${stages.length}`
+            : `Step ${step} of ${stages.length}`}
+        </Text>
+      }
+    >
+      <View
+        accessible
+        accessibilityRole="progressbar"
+        accessibilityValue={{
+          min: 0,
+          max: stages.length,
+          now: step,
+          text: `Step ${step} of ${stages.length}, ${currentStage}`,
+        }}
+        className="flex-row gap-1 rounded-[13px] bg-[#E9EDDF] p-1"
+      >
+        {stages.map((stage, index) => {
+          const active = index === step - 1;
+          const complete = index < step - 1;
+          return (
+            <View
+              key={stage}
+              className={`min-w-0 flex-1 items-center justify-center gap-0.5 rounded-[9px] px-0.5 py-1.5 ${active ? "bg-[#193F32]" : complete ? "bg-[#D9E6C6]" : ""}`}
+            >
+              <Text
+                className={`text-[11px] font-semibold leading-[14px] tabular-nums ${active ? "text-[#E4F0A8]" : "text-[#435B4D]"}`}
               >
-                <FarmIcon name="back" size={20} color={c.forest} />
-              </FarmPressable>
-            ) : (
-              <View style={s.brandIcon}>
-                <FarmIcon name="sprout" size={22} color={c.forest} />
-              </View>
-            )}
-            <Text style={s.brand}>FarmEase</Text>
-            <Text style={s.stepCount} accessible={false}>
-              Step {step} of {stages.length}
-            </Text>
-          </View>
+                {index + 1}
+              </Text>
+              {!compactProgress && (
+                <Text
+                  className={`text-center text-[10px] font-semibold leading-[13px] ${active ? "text-[#FFF8E9]" : "text-[#435B4D]"}`}
+                >
+                  {stage}
+                </Text>
+              )}
+            </View>
+          );
+        })}
+      </View>
 
-          <View
-            style={s.progress}
-            accessible
-            accessibilityRole="progressbar"
-            accessibilityLabel={`Step ${step} of ${stages.length}, ${stages[step - 1]}`}
-          >
-            {stages.map((stage, index) => (
-              <View
-                key={stage}
-                style={[
-                  s.segment,
-                  index < step - 1 && s.segmentDone,
-                  index === step - 1 && s.segmentActive,
-                ]}
-              />
-            ))}
-          </View>
+      <FarmReveal className="gap-1">
+        {beforeTitle}
+        <Text
+          accessibilityRole="header"
+          className="text-[26px] leading-[30px] tracking-[-0.6px] text-[#183D31]"
+          style={s.serif}
+        >
+          {title}
+        </Text>
+        <Text className={setupClasses.body}>{description}</Text>
+      </FarmReveal>
 
-          <FarmReveal style={s.heading}>
-            {beforeTitle}
-            <Text accessibilityRole="header" style={s.title}>
-              {title}
-            </Text>
-            <Text style={setupStyles.body}>{description}</Text>
-          </FarmReveal>
-
-          <FarmReveal delay={60} style={s.content}>
-            {children}
-          </FarmReveal>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      <FarmReveal delay={55} className="gap-3">
+        {children}
+      </FarmReveal>
+    </SetupFrame>
   );
 }
 
@@ -125,14 +190,21 @@ export function SetupAction({
   return (
     <FarmPressable
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={[s.action, secondary && s.actionSecondary, disabled && s.disabled]}
+      className={`min-h-[44px] flex-row items-center justify-between gap-2 rounded-[12px] border px-3 py-2 active:opacity-75 disabled:opacity-50 ${secondary ? "border-[#DAE1D1] bg-[#FFFCF2]" : "border-[#193F32] bg-[#193F32]"}`}
     >
-      <Text style={[s.actionLabel, secondary && s.actionLabelSecondary]}>
+      <Text
+        className={`min-w-0 flex-1 text-[13px] font-semibold leading-[18px] ${secondary ? "text-[#183D31]" : "text-[#FFF8E9]"}`}
+      >
         {label}
       </Text>
-      <FarmIcon name={icon} size={19} color={secondary ? c.forest : c.lime} />
+      <View
+        className={`h-[25px] w-[25px] shrink-0 items-center justify-center rounded-full ${secondary ? "bg-[#E8EEDC]" : "bg-[#DDEAA9]"}`}
+      >
+        <FarmIcon name={icon} size={14} color="#183D31" />
+      </View>
     </FarmPressable>
   );
 }
@@ -143,20 +215,33 @@ export function SetupChoices<T extends string>({
   value,
   onChange,
   disabled,
+  compact = false,
 }: {
   label: string;
   options: readonly T[];
   value: T | string;
   onChange: (value: T) => void;
   disabled?: boolean;
+  compact?: boolean;
 }) {
   return (
-    <View style={s.choices}>
-      <Text style={s.choiceLabel}>{label}</Text>
+    <View
+      style={compact ? undefined : s.choices}
+      className={compact ? "gap-1.5" : undefined}
+    >
+      <Text
+        style={compact ? undefined : s.choiceLabel}
+        className={
+          compact ? "text-[13px] font-semibold text-[#183D31]" : undefined
+        }
+      >
+        {label}
+      </Text>
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={label}
-        style={s.choiceRow}
+        style={compact ? undefined : s.choiceRow}
+        className={compact ? "flex-row flex-wrap gap-1.5" : undefined}
       >
         {options.map((option) => {
           const selected = value === option;
@@ -164,16 +249,34 @@ export function SetupChoices<T extends string>({
             <FarmPressable
               key={option}
               accessibilityRole="radio"
-              accessibilityState={{ checked: selected }}
+              accessibilityState={{ checked: selected, disabled }}
               disabled={disabled}
               onPress={() => onChange(option)}
-              style={[
-                s.choice,
-                selected && s.choiceSelected,
-                disabled && s.disabled,
-              ]}
+              style={
+                compact
+                  ? undefined
+                  : [
+                      s.choice,
+                      selected && s.choiceSelected,
+                      disabled && s.disabled,
+                    ]
+              }
+              className={
+                compact
+                  ? `min-h-[44px] min-w-[44px] max-w-full items-center justify-center rounded-[10px] border px-3 py-1.5 active:opacity-75 disabled:opacity-50 ${selected ? "border-[#A7BA76] bg-[#DEEAAE]" : "border-[#DDE2D3] bg-[#FFFCF2]"}`
+                  : undefined
+              }
             >
-              <Text style={[s.option, selected && s.optionSelected]}>
+              <Text
+                style={
+                  compact ? undefined : [s.option, selected && s.optionSelected]
+                }
+                className={
+                  compact
+                    ? `text-[12px] leading-[17px] text-[#183D31] ${selected ? "font-bold" : "font-medium"}`
+                    : undefined
+                }
+              >
                 {option}
               </Text>
             </FarmPressable>
@@ -191,7 +294,7 @@ export function SetupError({ message }: { message: string | null }) {
       <Text
         accessibilityRole="alert"
         accessibilityLiveRegion="polite"
-        style={s.error}
+        className="rounded-[10px] bg-[#F8E7E0] p-2.5 text-[13px] leading-[18px] text-[#85332D]"
       >
         {message}
       </Text>
@@ -199,101 +302,18 @@ export function SetupError({ message }: { message: string | null }) {
   );
 }
 
-export const setupStyles = StyleSheet.create({
-  body: { color: c.muted, fontSize: 15, lineHeight: 23 },
-  small: { color: c.muted, fontSize: 13, lineHeight: 19 },
-  surface: {
-    backgroundColor: c.white,
-    borderWidth: 1,
-    borderColor: c.line,
-    borderRadius: 12,
-    padding: 15,
-    gap: 10,
-  },
-  actions: { gap: 9 },
-});
-
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: c.paper },
-  flex: { flex: 1 },
+  safe: { flex: 1, backgroundColor: "#F6F4E9" },
   page: {
     width: "100%",
+    maxWidth: 540,
     alignSelf: "center",
-    paddingHorizontal: 19,
-    paddingTop: 15,
-    paddingBottom: 28,
-    gap: 17,
+    paddingHorizontal: 15,
+    paddingTop: 6,
+    paddingBottom: 22,
+    gap: 11,
   },
-  toolbar: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 9,
-    minHeight: 44,
-  },
-  brandIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 13,
-    backgroundColor: c.lime,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  back: {
-    width: 44,
-    height: 44,
-    borderRadius: 13,
-    backgroundColor: c.white,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: c.line,
-  },
-  brand: {
-    color: c.forest,
-    fontWeight: "800",
-    fontSize: 19,
-    letterSpacing: -0.5,
-    flex: 1,
-  },
-  stepCount: {
-    color: c.muted,
-    fontSize: 13,
-    fontWeight: "700",
-    textAlign: "right",
-    flexShrink: 1,
-  },
-  progress: { flexDirection: "row", gap: 5 },
-  segment: { flex: 1, height: 4, borderRadius: 2, backgroundColor: c.line },
-  segmentDone: { backgroundColor: "#91A56C" },
-  segmentActive: { backgroundColor: c.forest },
-  heading: { gap: 6 },
-  title: {
-    color: c.forest,
-    fontFamily: farmSerif,
-    fontSize: 35,
-    lineHeight: 41,
-    letterSpacing: -1,
-  },
-  content: { gap: 15 },
-  action: {
-    backgroundColor: c.forest,
-    borderRadius: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 10,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: c.forest,
-  },
-  actionSecondary: { backgroundColor: c.white, borderColor: c.line },
-  actionLabel: {
-    flexShrink: 1,
-    color: c.white,
-    fontSize: 15,
-    fontWeight: "700",
-  },
-  actionLabelSecondary: { color: c.forest },
+  serif: { fontFamily: farmSerif },
   disabled: { opacity: 0.52 },
   choices: { gap: 7 },
   choiceLabel: { color: c.ink, fontSize: 14, fontWeight: "600" },
@@ -312,12 +332,4 @@ const s = StyleSheet.create({
   choiceSelected: { backgroundColor: c.lime, borderColor: "#9DAF59" },
   option: { color: c.ink, fontSize: 14, fontWeight: "500" },
   optionSelected: { color: c.forest, fontWeight: "700" },
-  error: {
-    color: c.error,
-    backgroundColor: "#F9E6DC",
-    fontSize: 14,
-    lineHeight: 20,
-    borderRadius: 10,
-    padding: 10,
-  },
 });

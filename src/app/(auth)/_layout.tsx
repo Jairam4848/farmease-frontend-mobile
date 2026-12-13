@@ -15,8 +15,8 @@ export default function AuthLayout() {
       }}
     >
       <Stack.Screen name="access" />
-      <Stack.Screen name="login" />
-      <Stack.Screen name="register" />
+      <Stack.Screen name="login" options={{ animation: "none" }} />
+      <Stack.Screen name="register" options={{ animation: "none" }} />
       <Stack.Screen name="intro" />
       <Stack.Screen name="otp" />
       <Stack.Screen name="forgot-password" />

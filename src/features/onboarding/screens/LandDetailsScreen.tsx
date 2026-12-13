@@ -14,7 +14,7 @@ import {
   SetupChoices,
   SetupError,
   SetupPage,
-  setupStyles,
+  setupClasses,
 } from "../components/SetupUI";
 import { useOnboardingFlow } from "../flow-context";
 import { type LandParcel, type LandParcelInput } from "../flow-model";
@@ -117,7 +117,7 @@ function LandForm({
       onBack={returnToFarms}
       busy={busy}
     >
-      <View style={setupStyles.surface}>
+      <View className={setupClasses.surface}>
         <AuthField
           label="Farm or parcel name"
           leading={<LandFieldIcon name="home" />}
@@ -172,6 +172,7 @@ function LandForm({
           }}
         />
         <SetupChoices
+          compact
           label="Land tenure"
           options={tenures}
           value={tenure}
@@ -194,7 +195,8 @@ function LandFieldIcon({ name }: { name: FarmIconName }) {
   return (
     <View
       className="w-[30px] items-end justify-center"
-      pointerEvents="none" accessibilityElementsHidden
+      pointerEvents="none"
+      accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
       <FarmIcon name={name} size={18} color="#718765" />

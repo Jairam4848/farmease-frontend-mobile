@@ -1,20 +1,36 @@
-﻿import { Image } from "expo-image";
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { FarmIcon } from "@/features/dashboard/components/FarmIcon";
-import { farmColors as c } from "@/features/dashboard/theme";
 
 import {
   SetupAction,
   SetupError,
   SetupPage,
-  setupStyles,
+  setupClasses,
 } from "../components/SetupUI";
 import { useOnboardingFlow } from "../flow-context";
 
-const photo = require("../../../../assets/images/farm-journal.jpg");
+const photo = require("../../../../assets/images/farm/tractor-field.jpg");
+const checklist = [
+  {
+    icon: "user",
+    title: "Review your profile",
+    detail: "Check your name, email and preferred language.",
+  },
+  {
+    icon: "leaf",
+    title: "Register each field separately",
+    detail: "Record its crop, area and how you manage the land.",
+  },
+  {
+    icon: "pin",
+    title: "Set your location",
+    detail: "Use saved parcel locations or allow device location.",
+  },
+] as const;
 
 export default function SetupWelcomeScreen() {
   const { signOut, busy } = useOnboardingFlow();
@@ -40,42 +56,39 @@ export default function SetupWelcomeScreen() {
       title="Set up your farm"
       description="Add your profile and the land you manage so you can see your own parcels in My Farm."
       beforeTitle={
-        <Image
-          source={photo}
-          style={s.photo}
-          contentFit="cover"
-          contentPosition="center"
-          accessible={false}
-        />
+        <View className="relative mb-1 h-[88px] overflow-hidden rounded-[15px] rounded-tr-[5px] border-b-[3px] border-[#ADC477] bg-[#DBE8BF]">
+          <Image
+            source={photo}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+            contentPosition="right"
+            accessible={false}
+          />
+        </View>
       }
     >
-      <View style={setupStyles.surface}>
-        <View style={s.preview}>
-          <View style={s.icon}>
-            <FarmIcon name="leaf" size={21} color={c.forest} />
+      <View className="overflow-hidden rounded-[15px] rounded-tl-[5px] border border-[#DDE2D3] bg-[#FFFCF2]">
+        {checklist.map(({ icon, title, detail }, index) => (
+          <View
+            key={title}
+            className={`min-h-[52px] flex-row items-center gap-2.5 px-2.5 py-2 ${index ? "border-t border-[#E4E6D7]" : ""}`}
+          >
+            <View
+              className={`h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[9px] ${index === 2 ? "bg-[#F2E1CF]" : "bg-[#E5EDD4]"}`}
+            >
+              <FarmIcon name={icon} size={16} color="#315B47" />
+            </View>
+            <View className="min-w-0 flex-1 gap-0.5">
+              <Text className="text-[13px] font-semibold leading-[17px] text-[#203B30]">
+                {title}
+              </Text>
+              <Text className={setupClasses.small}>{detail}</Text>
+            </View>
           </View>
-          <View style={s.copy}>
-            <Text style={s.previewTitle}>Register each field separately</Text>
-            <Text style={setupStyles.small}>
-              Record its crop, area and how you manage the land.
-            </Text>
-          </View>
-        </View>
-        <View style={s.preview}>
-          <View style={s.icon}>
-            <FarmIcon name="pin" size={21} color={c.forest} />
-          </View>
-          <View style={s.copy}>
-            <Text style={s.previewTitle}>Set your location</Text>
-            <Text style={setupStyles.small}>
-              Enter a village or district for each parcel. Device location is
-              optional.
-            </Text>
-          </View>
-        </View>
+        ))}
       </View>
       <SetupError message={error} />
-      <View style={setupStyles.actions}>
+      <View className={setupClasses.actions}>
         <SetupAction
           label="Start farm setup"
           disabled={busy}
@@ -92,25 +105,3 @@ export default function SetupWelcomeScreen() {
     </SetupPage>
   );
 }
-
-const s = StyleSheet.create({
-  photo: {
-    height: 168,
-    width: "100%",
-    borderRadius: 16,
-    borderTopRightRadius: 44,
-    backgroundColor: c.sage,
-    marginBottom: 5,
-  },
-  preview: { flexDirection: "row", alignItems: "center", gap: 10 },
-  icon: {
-    height: 41,
-    width: 41,
-    borderRadius: 11,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: c.sage,
-  },
-  copy: { flex: 1, gap: 2 },
-  previewTitle: { color: c.ink, fontSize: 15, fontWeight: "700" },
-});

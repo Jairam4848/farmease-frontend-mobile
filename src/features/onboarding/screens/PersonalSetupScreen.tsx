@@ -1,17 +1,16 @@
-﻿import { router } from "expo-router";
+import { router } from "expo-router";
 import { useState } from "react";
-import { Keyboard, StyleSheet, Text, View } from "react-native";
+import { Keyboard, Text, View } from "react-native";
 
 import { FarmInput } from "@/features/dashboard/components/DashboardUI";
 import { FarmIcon } from "@/features/dashboard/components/FarmIcon";
-import { farmColors as c } from "@/features/dashboard/theme";
 
 import {
   SetupAction,
   SetupChoices,
   SetupError,
   SetupPage,
-  setupStyles,
+  setupClasses,
 } from "../components/SetupUI";
 import { useOnboardingFlow } from "../flow-context";
 import {
@@ -93,14 +92,18 @@ function PersonalForm({
       onBack={() => router.dismissTo("/(setup)/welcome")}
       busy={busy}
     >
-      <View style={s.phonePanel}>
-        <FarmIcon name="user" size={21} color={c.forest} />
-        <View style={s.phoneCopy}>
-          <Text style={setupStyles.small}>Mobile number</Text>
-          <Text style={s.phone}>{displayPhone}</Text>
+      <View className="flex-row items-center gap-2.5 rounded-[14px] rounded-tr-[5px] bg-[#E5ECDD] px-2.5 py-2">
+        <View className="h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[9px] bg-[#D4E4C3]">
+          <FarmIcon name="user" size={16} color="#315B47" />
+        </View>
+        <View className="min-w-0 flex-1 gap-0.5">
+          <Text className={setupClasses.small}>Mobile number</Text>
+          <Text className="text-[15px] font-semibold leading-[19px] tabular-nums text-[#203B30]">
+            {displayPhone}
+          </Text>
         </View>
       </View>
-      <View style={setupStyles.surface}>
+      <View className={setupClasses.surface}>
         <FarmInput
           label="Full name"
           placeholder="e.g. Lakshmi Reddy"
@@ -131,6 +134,7 @@ function PersonalForm({
           }}
         />
         <SetupChoices
+          compact
           label="Preferred language"
           options={languages}
           value={language}
@@ -147,21 +151,3 @@ function PersonalForm({
     </SetupPage>
   );
 }
-
-const s = StyleSheet.create({
-  phonePanel: {
-    flexDirection: "row",
-    gap: 11,
-    alignItems: "center",
-    backgroundColor: c.sage,
-    borderRadius: 13,
-    padding: 12,
-  },
-  phoneCopy: { flex: 1, gap: 2 },
-  phone: {
-    color: c.ink,
-    fontSize: 16,
-    fontWeight: "700",
-    fontVariant: ["tabular-nums"],
-  },
-});

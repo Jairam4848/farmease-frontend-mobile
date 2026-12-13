@@ -1,16 +1,15 @@
-﻿import { Image } from "expo-image";
+import { Image } from "expo-image";
 import { Redirect, router } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { FarmIcon } from "@/features/dashboard/components/FarmIcon";
-import { farmColors as c } from "@/features/dashboard/theme";
 
 import {
   SetupAction,
   SetupError,
   SetupPage,
-  setupStyles,
+  setupClasses,
 } from "../components/SetupUI";
 import { useOnboardingFlow } from "../flow-context";
 
@@ -59,39 +58,50 @@ export default function LocationSetupScreen() {
       onBack={() => router.dismissTo("/(setup)/farms")}
       busy={busy || pendingAction !== null}
     >
-      <View style={s.locationPanel}>
-        <Image
-          source={photo}
-          contentFit="cover"
-          contentPosition="center"
-          accessible={false}
-          style={s.photo}
-        />
-        <View style={s.panelCopy}>
-          <View style={s.icon}>
-            <FarmIcon name="pin" size={22} color={c.forest} />
-          </View>
-          <Text style={s.panelTitle}>Device location is optional</Text>
-          <Text style={setupStyles.small}>
+      <View className="flex-row items-center gap-2.5 rounded-[15px] rounded-bl-[5px] bg-[#DBEBE7] p-2.5">
+        <View className="relative h-[66px] w-[64px] shrink-0 overflow-hidden rounded-[10px] bg-[#BDDBCE]">
+          <Image
+            source={photo}
+            contentFit="cover"
+            contentPosition="center"
+            accessible={false}
+            style={StyleSheet.absoluteFill}
+          />
+        </View>
+        <View className="min-w-0 flex-1 gap-0.5">
+          <Text className="text-[14px] font-semibold leading-[18px] text-[#214A42]">
+            Device location is optional
+          </Text>
+          <Text className={setupClasses.small}>
             FarmEase asks for permission when you choose to use your location.
           </Text>
         </View>
       </View>
 
-      <View style={setupStyles.surface}>
-        <Text accessibilityRole="header" style={s.savedTitle}>
+      <View className={setupClasses.surface}>
+        <Text
+          accessibilityRole="header"
+          className="text-[14px] font-semibold leading-[18px] text-[#203B30]"
+        >
           Your saved {locations.length === 1 ? "location" : "locations"}
         </Text>
-        {locations.map((location) => (
-          <View key={location} style={s.savedRow}>
-            <FarmIcon name="pin" size={16} color={c.clay} />
-            <Text style={[setupStyles.body, s.savedLocation]}>{location}</Text>
-          </View>
-        ))}
+        <View className="gap-1.5">
+          {locations.map((location) => (
+            <View
+              key={location}
+              className="flex-row items-center gap-2 rounded-lg bg-[#ECF0E2] px-2 py-1.5"
+            >
+              <FarmIcon name="pin" size={15} color="#315B47" />
+              <Text className="min-w-0 flex-1 text-[13px] leading-[18px] text-[#203B30]">
+                {location}
+              </Text>
+            </View>
+          ))}
+        </View>
       </View>
 
       <SetupError message={error} />
-      <View style={setupStyles.actions}>
+      <View className={setupClasses.actions}>
         <SetupAction
           label={
             pendingAction === "device"
@@ -116,32 +126,3 @@ export default function LocationSetupScreen() {
     </SetupPage>
   );
 }
-
-const s = StyleSheet.create({
-  locationPanel: {
-    overflow: "hidden",
-    borderWidth: 1,
-    borderColor: c.line,
-    backgroundColor: c.sage,
-    borderRadius: 17,
-    borderTopRightRadius: 39,
-  },
-  photo: { height: 124, width: "100%", backgroundColor: c.sage },
-  panelCopy: { padding: 14, gap: 5 },
-  icon: {
-    marginTop: -34,
-    marginBottom: 5,
-    height: 43,
-    width: 43,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: c.sage,
-    backgroundColor: c.lime,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  panelTitle: { color: c.forest, fontSize: 16, fontWeight: "700" },
-  savedTitle: { color: c.ink, fontSize: 16, fontWeight: "700" },
-  savedRow: { flexDirection: "row", gap: 7, alignItems: "center" },
-  savedLocation: { flex: 1, color: c.ink },
-});
