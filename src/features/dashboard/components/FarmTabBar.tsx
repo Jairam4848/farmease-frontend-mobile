@@ -37,7 +37,12 @@ export function FarmTabBar({ state, navigation, descriptors }: TabBarProps) {
   const positioned = useRef(false);
   const previousWidth = useRef(0);
   const activeRoute = state.routes[state.index]?.name;
-  const selectedRoute = activeRoute === "farm-details" ? "index" : activeRoute;
+  const selectedRoute =
+    activeRoute === "farm-details"
+      ? "index"
+      : activeRoute === "trade"
+        ? "market"
+        : activeRoute;
   const activeIndex = tabs.findIndex((tab) => tab.route === selectedRoute);
   const slotWidth =
     Math.max(0, width - (DOCK_PADDING + DOCK_BORDER) * 2) / tabs.length;

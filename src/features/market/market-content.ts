@@ -46,7 +46,16 @@ export const tomatoTrend = {
   chart: buildChart(sampleTomatoPrices),
 };
 
+export function listingAskingPrice(listing: Listing) {
+  return marketAmount.format(listing.bulk ? listing.price * 10 : listing.price);
+}
+
+export function listingPriceUnit(listing: Listing) {
+  return listing.bulk ? "tonne" : "quintal";
+}
+
 export function listingPhoto(listing: Listing) {
+  if (listing.imageUri) return { uri: listing.imageUri };
   const name = listing.name.trim().toLowerCase();
   if (name === "red onion" || name === "red onions" || name === "onion")
     return onionPhoto;

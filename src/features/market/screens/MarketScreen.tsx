@@ -1,11 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import {
-  Keyboard,
-  Text,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { Keyboard, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppInput } from "@/components/ui/AppInput";
@@ -22,11 +17,13 @@ import {
 import { FarmToolbar } from "@/features/dashboard/components/FarmWorkspaceUI";
 import { useDemoFarm } from "@/features/dashboard/demo-store";
 import { serviceRoute } from "@/features/dashboard/home-content";
-import { farmColors as c, positiveNumber } from "@/features/dashboard/theme";
+import { farmColors as c } from "@/features/dashboard/theme";
 
 import {
   MarketCategoryRail,
   MarketMasthead,
+  MarketManagementLinks,
+  MarketWorkflowLinks,
   MarketSectionHeading,
   MarketTransport,
 } from "../components/MarketBrowse";
@@ -34,11 +31,11 @@ import { MarketListingCard } from "../components/MarketListingCard";
 import {
   CategoryChips,
   MarketListingDetails,
-  MarketListingForm,
   MarketPricesPanel,
   MarketShortlist,
 } from "../components/MarketPanels";
 import { MarketPriceRibbon } from "../components/MarketPriceTrend";
+import { MarketSellForm } from "../components/MarketSellForm";
 import { allProduce, marketCategories } from "../market-content";
 import {
   listingGap,
@@ -56,8 +53,13 @@ type Panel =
 const browseCategories = [allProduce, ...marketCategories];
 
 export function MarketScreen() {
-  const { create, panel: requestedPanel } = useLocalSearchParams<{
+  const {
+    create,
+    bulk,
+    panel: requestedPanel,
+  } = useLocalSearchParams<{
     create?: string;
+    bulk?: string;
     panel?: string;
   }>();
   const { tasks, listings, addListing, savedListingIds, toggleSavedListing } =
@@ -68,11 +70,6 @@ export function MarketScreen() {
   const [filter, setFilter] = useState(allProduce);
   const [showAll, setShowAll] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
-  const [name, setName] = useState("");
-  const [quantity, setQuantity] = useState("");
-  const [price, setPrice] = useState("");
-  const [category, setCategory] = useState<string>("Grains");
-  const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const pendingCount = tasks.filter((task) => !task.done).length;
@@ -89,6 +86,7 @@ export function MarketScreen() {
     savedListingIds.includes(listing.id),
   );
   const showForm = panel === "create" || create === "1";
+  const bulkForm = create === "1" && bulk === "1";
   const selectedListing =
     panel && typeof panel === "object"
       ? listings.find((listing) => listing.id === panel.listingId)
@@ -98,7 +96,9 @@ export function MarketScreen() {
   const showFilters = panel === "filters" && !showForm;
   const showShortlist = panel === "shortlist" && !showForm;
   const panelTitle = showForm
-    ? "List your produce"
+    ? bulkForm
+      ? "Create bulk listing"
+      : "Sell products"
     : showPrices
       ? "Sample market prices"
       : showFilters
@@ -138,8 +138,6 @@ export function MarketScreen() {
 
   function openForm() {
     Keyboard.dismiss();
-    setError(null);
-    if (filter !== allProduce) setCategory(filter);
     setPanel("create");
   }
 
@@ -150,37 +148,31 @@ export function MarketScreen() {
 
   function closePanel() {
     setPanel(null);
-    setError(null);
     if (create === "1" || requestedPanel === "prices") {
-      router.setParams({ create: undefined, panel: undefined });
+      router.setParams({
+        create: undefined,
+        bulk: undefined,
+        panel: undefined,
+      });
     }
   }
 
-  function saveListing() {
-    const parsedQuantity = positiveNumber(quantity);
-    const parsedPrice = positiveNumber(price);
-    if (
-      name.trim().length < 2 ||
-      parsedQuantity === null ||
-      parsedPrice === null
-    ) {
-      setError(
-        "Enter a crop name and positive quantity and price (up to two decimal places).",
-      );
-      return;
-    }
-    addListing({
-      name: name.trim(),
-      quantity: parsedQuantity,
-      price: parsedPrice,
-      category,
+  function openWorkflow(section: string) {
+    Keyboard.dismiss();
+    router.navigate({
+      pathname: "/(tabs)/trade/[section]",
+      params: { section },
     });
-    setName("");
-    setQuantity("");
-    setPrice("");
-    setError(null);
+  }
+
+  async function publishListing(listing: Parameters<typeof addListing>[0]) {
+    await addListing(listing);
     clearFilters();
-    setNotice("Listing saved to your demo farm.");
+    setNotice(
+      listing.bulk
+        ? "Bulk listing published on this device."
+        : "Listing published on this device.",
+    );
     closePanel();
   }
 
@@ -199,8 +191,14 @@ export function MarketScreen() {
           compact={fontScale > 1.25 || pageWidth < 273}
           onCreate={openForm}
           onShortlist={openShortlist}
+          onPrices={() => setPanel("prices")}
         />
       </FarmReveal>
+
+      <MarketWorkflowLinks
+        compact={pageWidth < 265 || fontScale > 1.25}
+        onOpen={openWorkflow}
+      />
 
       <View style={s.searchRow}>
         <AppInput
@@ -215,16 +213,18 @@ export function MarketScreen() {
           containerStyle={s.search}
           frameStyle={s.searchFrame}
           leading={<FarmIcon name="search" size={19} color={c.forest} />}
-          trailing={query.length > 0 ? (
-            <FarmPressable
-              accessibilityRole="button"
-              accessibilityLabel="Clear search"
-              onPress={() => setQuery("")}
-              style={s.clearSearch}
-            >
-              <FarmIcon name="close" size={17} color={c.forest} />
-            </FarmPressable>
-          ) : undefined}
+          trailing={
+            query.length > 0 ? (
+              <FarmPressable
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+                onPress={() => setQuery("")}
+                style={s.clearSearch}
+              >
+                <FarmIcon name="close" size={17} color={c.forest} />
+              </FarmPressable>
+            ) : undefined
+          }
         />
         <FarmPressable
           accessibilityRole="button"
@@ -324,6 +324,8 @@ export function MarketScreen() {
         </FarmReveal>
       )}
 
+      <MarketManagementLinks onOpen={openWorkflow} />
+
       {showOverview && (
         <FarmReveal delay={140}>
           <MarketTransport
@@ -342,20 +344,14 @@ export function MarketScreen() {
           Boolean(selectedListing)
         }
         onClose={closePanel}
+        compact
       >
         {showForm ? (
-          <MarketListingForm
-            name={name}
-            quantity={quantity}
-            price={price}
-            category={category}
-            error={error}
-            setName={setName}
-            setQuantity={setQuantity}
-            setPrice={setPrice}
-            setCategory={setCategory}
-            clearError={() => setError(null)}
-            saveListing={saveListing}
+          <MarketSellForm
+            key={bulkForm ? "bulk" : "direct"}
+            bulk={bulkForm}
+            initialCategory={filter === allProduce ? "Grains" : filter}
+            onPublish={publishListing}
           />
         ) : showFilters ? (
           <CategoryChips

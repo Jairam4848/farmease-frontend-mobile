@@ -28,6 +28,14 @@
       "expo-router",
       "expo-notifications",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose photos for your FarmEase Market listings.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-location",
         {
           "locationWhenInUsePermission": "Allow optional device location access during farm setup. You can also continue with your saved parcel locations."

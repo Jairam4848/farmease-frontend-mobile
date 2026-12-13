@@ -1,4 +1,4 @@
-﻿import { Image } from "expo-image";
+import { Image } from "expo-image";
 import { StyleSheet, Text, View } from "react-native";
 
 import { FarmIcon } from "@/features/dashboard/components/FarmIcon";
@@ -6,7 +6,12 @@ import { FarmPressable } from "@/features/dashboard/components/FarmMotion";
 import { type Listing } from "@/features/dashboard/demo-store";
 import { farmColors as c, farmSerif } from "@/features/dashboard/theme";
 
-import { listingPhoto, marketAmount, marketQuantity } from "../market-content";
+import {
+  listingAskingPrice,
+  listingPhoto,
+  listingPriceUnit,
+  marketQuantity,
+} from "../market-content";
 import { marketColors as m } from "../market-styles";
 
 export function MarketListingCard({
@@ -21,14 +26,14 @@ export function MarketListingCard({
   onToggleSaved: () => void;
 }) {
   const photo = listingPhoto(listing);
-  const askingPrice = marketAmount.format(listing.price);
+  const askingPrice = listingAskingPrice(listing);
   const quantity = marketQuantity.format(listing.quantity);
 
   return (
     <View style={s.listing}>
       <FarmPressable
         accessibilityRole="button"
-        accessibilityLabel={`${listing.name}, ${askingPrice} per quintal, ${quantity} tonnes`}
+        accessibilityLabel={`${listing.name}, ${askingPrice} per ${listingPriceUnit(listing)}, ${quantity} tonnes`}
         accessibilityHint="Opens the listing details"
         onPress={onPress}
         style={s.details}
@@ -53,7 +58,7 @@ export function MarketListingCard({
           <View style={s.priceRow}>
             <View style={s.quote}>
               <Text style={s.listingPrice}>{askingPrice}</Text>
-              <Text style={s.unit}>/ quintal</Text>
+              <Text style={s.unit}>/ {listingPriceUnit(listing)}</Text>
             </View>
             <FarmIcon name="arrow" size={15} color={m.ink} />
           </View>
@@ -87,9 +92,9 @@ const s = StyleSheet.create({
   details: { flex: 1 },
   listingPhoto: {
     width: "100%",
-    aspectRatio: 1.35,
-    minHeight: 95,
-    maxHeight: 168,
+    aspectRatio: 2.05,
+    minHeight: 65,
+    maxHeight: 110,
     backgroundColor: m.sage,
   },
   placeholder: { alignItems: "center", justifyContent: "center" },
@@ -104,7 +109,7 @@ const s = StyleSheet.create({
   listingName: {
     color: m.ink,
     fontFamily: farmSerif,
-    fontSize: 21,
+    fontSize: 17,
     letterSpacing: -0.4,
     flexShrink: 1,
   },
@@ -128,8 +133,8 @@ const s = StyleSheet.create({
   },
   listingPrice: {
     color: m.ink,
-    fontSize: 19,
-    fontWeight: "800",
+    fontSize: 15,
+    fontWeight: "600",
     fontVariant: ["tabular-nums"],
     flexShrink: 1,
   },

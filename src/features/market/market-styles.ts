@@ -4,12 +4,12 @@ import { inputStyles } from "@/components/ui/input-styles";
 import { farmColors as c } from "@/features/dashboard/theme";
 
 export const marketContentSpacing = {
-  horizontalPadding: 18,
-  topPadding: 12,
-  sectionGap: 13,
+  horizontalPadding: 13,
+  topPadding: 8,
+  sectionGap: 10,
 };
 
-export const listingGap = 10;
+export const listingGap = 7;
 
 export const marketColors = {
   ink: "#142D2A",
@@ -24,7 +24,7 @@ export const marketStyles = StyleSheet.create({
   search: { flex: 1, minWidth: 0 },
   searchFrame: { paddingLeft: 10 },
   clearSearch: {
-    minHeight: inputStyles.text.minHeight,
+    minHeight: 44,
     minWidth: 44,
     alignItems: "center",
     justifyContent: "center",
@@ -57,7 +57,7 @@ export const marketStyles = StyleSheet.create({
   chipLabel: { color: c.ink, fontSize: 14, fontWeight: "600" },
   chipLabelSelected: { color: c.white },
   listingGrid: { flexDirection: "row", flexWrap: "wrap", gap: listingGap },
-  listingName: { flexShrink: 1, color: c.ink, fontSize: 16, fontWeight: "700" },
+  listingName: { flexShrink: 1, color: c.ink, fontSize: 14, fontWeight: "600" },
   meta: { fontSize: 14, lineHeight: 20, color: c.ink },
   notice: {
     padding: 11,
@@ -69,7 +69,7 @@ export const marketStyles = StyleSheet.create({
   empty: {
     flexDirection: "row",
     gap: 8,
-    padding: 15,
+    padding: 10,
     borderRadius: 15,
     borderWidth: 1,
     borderColor: c.line,
@@ -93,14 +93,14 @@ export const marketStyles = StyleSheet.create({
   sampleQuote: { alignItems: "flex-end", gap: 4, flexShrink: 1 },
   sampleAmount: {
     color: marketColors.ink,
-    fontSize: 17,
-    fontWeight: "800",
+    fontSize: 15,
+    fontWeight: "600",
     fontVariant: ["tabular-nums"],
   },
   change: {
     color: c.forest,
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     fontVariant: ["tabular-nums"],
     backgroundColor: c.sage,
     paddingHorizontal: 6,
@@ -117,13 +117,13 @@ export const marketStyles = StyleSheet.create({
     gap: 5,
     paddingVertical: 6,
   },
-  detailValue: { color: c.forest, fontSize: 15, fontWeight: "700" },
+  detailValue: { color: c.forest, fontSize: 15, fontWeight: "600" },
   detailPhoto: {
     width: "100%",
-    height: 160,
+    height: 113,
     borderRadius: 16,
     backgroundColor: c.sage,
   },
-  fieldLabel: { color: c.ink, fontSize: 14, fontWeight: "700" },
+  fieldLabel: { color: c.ink, fontSize: 14, fontWeight: "600" },
   error: { color: c.error, fontSize: 14, lineHeight: 20 },
 });
